@@ -185,8 +185,9 @@ showed it.
   written over (`tests/screen/locked`).
 - **Cost** — measured with `--count` (`tests/cost.sh`). A typed character in the middle of the
   file costs the same at 100 lines as at 10 000, in both engines, provided the buffer is
-  passed by reference. An Enter does not: inserting a line into the array costs the whole
-  array (BUG-ZYE-014). GLB-139, which lay in this path, was fixed on 2026-10-21.
+  passed by reference. An Enter did not until v0.0.12: inserting a line into the array cost
+  the whole array (BUG-ZYE-014, corrected on 2026-12-07 in all four engines); now it costs
+  the same at both sizes too. GLB-139, which lay in this path, was fixed on 2026-10-21.
 - **Processes** — confirmed sooner than expected, by the hypotheses' own checks. They had to
   be written in Python, because no Zymbol program can start another on a terminal, write keys
   to it and read what it draws (DIS-ZYE-005). That is the same capability stage 5 needs, and
@@ -195,9 +196,9 @@ showed it.
 What was **not** expected came from writing the editor: grapheme clusters (GAP-ZYE-007, corrected for
 v0.0.12 by `tx::graphemes`; the editor still approximates), text
 to number (GAP-ZYE-008, which the language could do all along), a range with arithmetic on its
-left end (BUG-ZYE-009), case conversion (GAP-ZYE-010, corrected for v0.0.12 by `std/text`;
+left end (BUG-ZYE-009, corrected for v0.0.12: `..` binds looser than arithmetic), case conversion (GAP-ZYE-010, corrected for v0.0.12 by `std/text`;
 the editor still folds ASCII only), two costs that only `--count` shows
-(BUG-ZYE-011, BUG-ZYE-014), the browser engine reading `"\r"` as `r` (BUG-ZYE-013, corrected
+(BUG-ZYE-011, BUG-ZYE-014, both corrected for v0.0.12), the browser engine reading `"\r"` as `r` (BUG-ZYE-013, corrected
 for v0.0.11), and no
 way to show a screen at once, so that a redraw is seen while it is drawn (GAP-ZYE-015, corrected
 for v0.0.12: the frame).
@@ -311,8 +312,9 @@ have no key left; they wait for Ctrl+arrow (DIS-ZYE-002).
   inserting one character in the middle of a 10 000-line file costs the same as in a 100-line
   one, in steps, copies and bytes, in both engines (`tests/cost.sh`). It holds *only by
   reference*: passing `lines` in and out by value copies all n lines on every keystroke
-  (`copied=n`). Two costs remain, both logged: an Enter costs the whole array (BUG-ZYE-014),
-  and the VM copies the buffer once after switching buffers (BUG-ZYE-011).
+  (`copied=n`). The two costs that remained are corrected for v0.0.12: an Enter cost the
+  whole array (BUG-ZYE-014), and the VM copied the buffer once after switching buffers
+  (BUG-ZYE-011).
 - **Decision 3, the engines: the logic apart from the screen**, taken on 2026-10-27. The pure
   modules (buffer, history, and the tokenizer when it exists) never touch the terminal, and
   are held with plain goldens in **all three engines**, as GoL does. The screen is held with

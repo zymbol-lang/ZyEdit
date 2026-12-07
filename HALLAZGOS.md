@@ -38,6 +38,9 @@
 > **Al día (2026-12-07).** El 006 se corrigió en dos tiempos: el lenguaje el 2026-11-24 (D-22,
 > los bytes de un fichero) y ZyEdit el 2026-12-07, que abre como Latin-1 lo que no es UTF-8 (D-29,
 > `tx::from_utf8`). Quedan **cuatro abiertos** — 005, 009, 011 y 014 — y el 008 a medias.
+>
+> **2026-12-07, más tarde.** Se corrigen el 009 (D-31: `..` se agrupa más flojo que la
+> aritmética), el 011 y el 014. Queda **uno abierto**, el 005, y el 008 a medias.
 > La tabla de abajo es el estado vivo; la frase anterior es la de su fecha.
 >
 > **La evidencia vive en [`hypotheses/`](hypotheses/)**: un programa por pregunta, una
@@ -56,16 +59,16 @@
 | [DIS-ZYE-002](#dis-zye-002) | DIS | entrada de teclado | un modificador sobre una tecla que no es letra **se pierde**: Shift+→ y Ctrl+→ llegan como → | **corregido** · 2026-11-22, v0.0.12: `<<\| k, m` (D-14) |
 | [DIS-ZYE-003](#dis-zye-003) | DIS | entrada de teclado | tres combinaciones llegan **disfrazadas de una tecla imprimible**: Ctrl+/ como `7`, Ctrl+Espacio como espacio, Alt+x como `x` | **corregido con resto** · 2026-11-22, v0.0.12: `<<\| k, m` (D-14); Ctrl+/ sigue siendo `7` en un terminal |
 | [DIS-ZYE-004](#dis-zye-004) | DIS | `>>\|` | ~~dentro de `>>\|` el cursor del terminal está **oculto**, y nada en el lenguaje lo muestra ni lo coloca~~ | **corregido** · 2026-11-23, v0.0.12 (D-16) |
-| [DIS-ZYE-005](#dis-zye-005) | DIS | procesos / el lenguaje | las comprobaciones de las hipótesis **no se pueden escribir en Zymbol**: ningún programa puede arrancar otro en un terminal, mandarle teclas y leer lo que dibuja | **abierto** · para v0.0.12 |
+| [DIS-ZYE-005](#dis-zye-005) | DIS | procesos / el lenguaje | las comprobaciones de las hipótesis **no se pueden escribir en Zymbol**: ningún programa puede arrancar otro en un terminal, mandarle teclas y leer lo que dibuja | **abierto** · diseño en `zymbol-design/PROCESSES.md` (2026-12-07), sin decidir; para v0.0.13 |
 | [GAP-ZYE-006](#gap-zye-006) | GAP | `std/io` | ~~un fichero que no es UTF-8 válido **no se puede abrir**: `io::read` devuelve `##IO(stream did not contain valid UTF-8)` y no hay lectura de bytes~~ | **corregido** · 2026-11-24, v0.0.12 (D-22); el resto, en ZyEdit, el 2026-12-07 (D-29) |
 | [GAP-ZYE-007](#gap-zye-007) | GAP | cadenas / `std/term` | ~~el lenguaje no segmenta en **clústeres de grafemas**: un `Char` es un punto de código, y el editor tiene que aproximar el clúster a mano con `t::width(c) == 0`~~ | **corregido** · 2026-11-23, v0.0.12 (D-19) |
 | [GAP-ZYE-008](#gap-zye-008) | GAP | texto → número | ~~no hay forma de leer `"42"` como Int~~ — `#\|texto\|` lo hace; lo que falla es que `###"42"` y `##."42"` no dicen que existe | **retirado como incapacidad** · el error sin guía sigue abierto para v0.0.12 |
-| [BUG-ZYE-009](#bug-zye-009) | BUG | parser | ~~`lines$-[r1 + 1..r2]` y~~ `@ i:r1 + 1..r2 - 1` falla en los dos motores de Rust con *«ranges can only be used in for-each loops»*: el `..` toma por la izquierda sólo el último operando; zyjs lo acepta | **abierto** · para v0.0.12 |
+| [BUG-ZYE-009](#bug-zye-009) | BUG | parser | ~~`lines$-[r1 + 1..r2]` y `@ i:r1 + 1..r2 - 1` falla en los dos motores de Rust con *«ranges can only be used in for-each loops»*: el `..` toma por la izquierda sólo el último operando; zyjs lo acepta~~ | **corregido** · 2026-12-07, v0.0.12 (D-31) |
 | [GAP-ZYE-010](#gap-zye-010) | GAP | cadenas | ~~no se encuentra conversión de mayúsculas a minúsculas (ni al revés): buscar sin distinguirlas exige una tabla propia, y sólo ASCII~~ | **corregido** · 2026-11-23, v0.0.12 (D-18) |
-| [BUG-ZYE-011](#bug-zye-011) | BUG | `zymbol-vm` | tras `(a, k) = v[1]` y `v[1]$~ otra`, la VM copia entero el array `a` en la primera edición; el tree-walker no copia nada | **abierto** · para v0.0.12 |
+| [BUG-ZYE-011](#bug-zye-011) | BUG | `zymbol-vm` | ~~tras `(a, k) = v[1]` y `v[1]$~ otra`, la VM copia entero el array `a` en la primera edición; el tree-walker no copia nada~~ | **corregido** · 2026-12-07, v0.0.12; destapó una divergencia de salida, corregida con él |
 | [GAP-ZYE-012](#gap-zye-012) | GAP | `<<\|` / terminal | ~~un programa bloqueado en `<<\|` no se entera de que la ventana cambió de tamaño: no sale ningún valor ni señal hasta la tecla siguiente~~ | **corregido** · 2026-11-23, v0.0.12 (D-17) |
 | [BUG-ZYE-013](#bug-zye-013) | BUG | `zyjs` (lexer) | dentro de una cadena, `"\r"` se lee como la letra `r`; los dos motores de Rust, y el propio zyjs en un literal de carácter `'\r'`, dan el retorno de carro | **corregido** · 2026-10-30, v0.0.11 |
-| [BUG-ZYE-014](#bug-zye-014) | BUG | colecciones (los 2 motores de Rust) | insertar en una posición (`a$+[i] v`) y quitar un rango (`a$-[i..j]`) **cuestan el array entero** aunque tenga un solo dueño: el tree-walker copia sus n valores y la VM reserva n huecos; `a$-[i]` y `a[i]$~ v` cuestan uno | **abierto** · para v0.0.12 |
+| [BUG-ZYE-014](#bug-zye-014) | BUG | colecciones (los 2 motores de Rust) | ~~insertar en una posición (`a$+[i] v`) y quitar un rango (`a$-[i..j]`) **cuestan el array entero** aunque tenga un solo dueño: el tree-walker copia sus n valores y la VM reserva n huecos; `a$-[i]` y `a[i]$~ v` cuestan uno~~ | **corregido** · 2026-12-07, v0.0.12, en los cuatro motores |
 | [GAP-ZYE-015](#gap-zye-015) | GAP | `>>\|` / salida | no hay **fotograma**: cada `>>~` llega al terminal por separado y ningún programa puede enseñar una pantalla entera de una vez, así que un repintado se ve mientras se dibuja (desde el 2026-10-27, una escritura por `>>~` y no cuatro) | **corregido** · 2026-11-22, v0.0.12: la 2 (D-09) |
 
 ---
@@ -389,6 +392,19 @@ en absoluto lo decide el autor, y un símbolo nuevo pasaría primero por
 **Su «después»** es uno de los dos `check.py` reescrito en Zymbol, con el mismo veredicto que el
 de Python.
 
+
+**2026-12-07: el diseño, sin decidir.** `zymbol-design/PROCESSES.md` plantea las siete preguntas
+que el autor tiene que contestar (P-1 a P-7), con opciones, ejemplos y una recomendación:
+- un módulo `std/proc`;
+- un proceso nombrado por el programa, como `std/db` nombra una conexión;
+- una lectura con plazo que contesta `""` cuando no llegó nada;
+- bytes;
+- el efecto `shell`;
+- primero tuberías y después el terminal;
+- todo termina con el programa.
+
+Se plantea decidirlo en v0.0.12 y construirlo en v0.0.13 (D-04). **Sigue abierto.**
+
 ---
 
 ## GAP-ZYE-006
@@ -564,6 +580,21 @@ los tres.
 zyjs, o los tres la rechazan con un mensaje que diga que hay que parentizar los extremos. Lo
 decide el autor; las dos salidas cierran la divergencia.
 
+
+**CORREGIDO (2026-12-07, v0.0.12): D-31.** El autor eligió aceptar la forma: `..` se agrupa más
+flojo que `+ - * / ^` y más fuerte que la comparación, y cada extremo y el paso son una suma,
+como ya los leían zyjs y `$-[r1 + 1..r2]`. El cambio está en el parser de Rust (`parse_range`,
+ahora entre la comparación y la suma) y en las dos copias de la gramática (`zymbol-lang.ebnf`,
+`IMPLEMENTATION.md`). El programa de arriba da `2 3` en los cuatro motores. Lo sujetan
+`zyquality/corpus/loops/17_range_arithmetic_ends.zy`, con golden, y dos celdas de ZyDDT en
+`runtime-loops-ranges`: `range-ends-are-additions` contra Python y
+`range-with-arithmetic-ends-still-not-a-value`, porque un rango sigue siendo sólo iterable.
+**Queda:** ZyEdit sigue escribiendo los extremos entre paréntesis donde los necesitaba; quitarlos
+es trabajo de la aplicación. Al probarlo salieron dos diferencias de **redacción** que no vienen
+de este cambio: `>> 1..3` da *«expected expression, found '..'»* en Rust y *«ranges can only be
+used in for-each loops»* en zyjs, y `? 1 < 2..3 { … }` da en zyjs *«expected '{' to start
+block»*.
+
 ---
 
 ## GAP-ZYE-010
@@ -622,6 +653,46 @@ rodea con arrays paralelos porque taparía la prueba.
 
 **Su «después»:** `hypotheses/replaced_tuple/check.sh` da `FIXED` (`probe.zy` y
 `through_function.zy` en 0, con los dos controles en 0), y un caso de `zyquality/cost/` lo sujeta.
+
+
+**CORREGIDO (2026-12-07, v0.0.12).** Eran **dos** segundos dueños, y ninguno era el hueco
+reemplazado:
+
+1. **Un literal construido en un temporal.** `[(big, 1), …]` construye la tupla en un registro
+   temporal y mete en el array otra referencia a ella; el temporal la seguía guardando, y con
+   ella el array de dentro, hasta que otra sentencia reutilizaba el registro. Con el array de
+   arrays el registro se reutilizó antes por casualidad, y por eso el control daba 0.
+   `ZYMBOL_POISON_TEMPS=1`, que pisa los temporales al acabar la sentencia, hacía desaparecer la
+   copia: así se encontró. Ahora el compilador vacía al acabar la sentencia el temporal en que
+   escribió `NewArray`, `MakeTuple` o `MakeNamedTuple`, como ya hacía con el resultado de una
+   llamada (ZYVM-022).
+2. **La ranura de una variable del fichero.** En `through_function.zy`, `bufs` tenía, además de
+   su registro, una ranura global, porque el cuerpo de `take` *menciona* `bufs`, aunque ese
+   `bufs` es su propio parámetro. La escritura que vuelve por `<~` llegaba al registro y no a la
+   ranura: la ranura seguía con el array viejo, éste con la tupla vieja y ésta con las 1 000
+   líneas. Ahora un parámetro que tapa la variable ya no le da ranura, y una escritura por `<~`
+   llega también a la ranura, cuando la hay.
+
+La segunda era además **una divergencia de salida**, que la puerta no veía: una función que
+llama a la lambda guardada en una variable del fichero llamaba a la de antes de `swap(f<~)`.
+
+```zymbol
+f = (x) -> x + 1
+swap(g<~) {
+    g = (x) -> x * 100
+    <~ 0
+}
+use(v) { <~ f(v) }
+_r = swap(f<~)
+>> use(2) ¶      // zyvm y zyjsvm: 3 · zytw y zyjs: 200
+```
+
+Las dos VM tenían los dos fallos: `zymbol_vm.js` es un port del compilador de Rust y se corrigió
+igual. `hypotheses/replaced_tuple/check.sh` da `FIXED` (`evidence/2026-12-07.txt`). Lo sujetan
+`zyquality/corpus/functions/output_param_reaches_captured_file_var.zy`, con golden, en los
+cuatro motores, y el caso `growth/tuple-buffer-swap` de `zyquality/cost/`: n cambios de buffer
+a través de `take`. Con el binario anterior, la VM copiaba 4 004 000 valores con n = 2 000 y
+64 016 000 con n = 8 000, una curva cuadrática; ahora copia 0.
 
 ---
 
@@ -749,6 +820,32 @@ mediría el apaño y no el editor, como dice la decisión 1.
 
 **Su «después»:** `hypotheses/mid_array/check.sh` da `FIXED`, `tests/cost.sh` falla con *«close
 BUG-ZYE-014»* hasta que se cierre la ficha, y un caso de `zyquality/cost/` lo sujeta.
+
+
+**CORREGIDO (2026-12-07, v0.0.12), en los cuatro motores.** `$+[i]` y `$-[a..b]` / `$-[a:n]`
+tienen ahora la vía que ya tenían `$-[i]` y `[i]$~`: cuando la variable es la única dueña, la
+edición se hace donde está el array, y sólo se mueve la cola.
+
+- En el **tree-walker**, la asignación sobre sí misma ganó `assign_insert` y
+  `assign_remove_range`. Las dos mantienen el orden de evaluación y los mensajes de la vía
+  general.
+- En la **VM**, el compilador escribía una copia del receptor en un temporal y editaba el
+  temporal. Además, `ArrayInsert`, `ArrayRemoveRange` y `ArrayRemoveCount` clonaban el array
+  entero antes de tocarlo. Ahora el receptor se edita en su registro, con `make_mut`.
+- En los **dos motores del navegador** pasaba lo mismo, y se corrigió igual: `zymbol_vm.js`
+  usa `mutAt`, y zyjs aplica el dueño único de ZYJS-014 a las tres formas. zyjs era cuadrático
+  incluso a 4 000 elementos.
+
+`hypotheses/mid_array/check.sh` da `FIXED` (`evidence/2026-12-07.txt`). `tests/cost.sh`
+falló con *«close BUG-ZYE-014»*, como estaba previsto, y desde hoy exige al Enter lo mismo que
+al carácter: los dos dan `ok` en los dos motores.
+
+Lo sujeta el caso `growth/array-edit-near-the-end` de `zyquality/cost/`. Inserta y quita junto
+al final de un array que crece, donde una edición en su sitio mueve uno o dos huecos y una
+copia cuesta el array entero.
+- Con el binario anterior, de n = 2 000 a n = 8 000: el tree-walker pasaba de 38 a 608 millones
+  de valores copiados, y la VM de 1 059 a 16 901 MB reservados.
+- Ahora no copia nada y crece en línea recta.
 
 ---
 

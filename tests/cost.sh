@@ -7,9 +7,9 @@
 #
 #   bash tests/cost.sh          -v prints every count
 #
-# Exit status: 0 the character holds, 1 it does not. The Enter costs the whole buffer
-# today (BUG-ZYE-014), which is reported as KNOWN, and as a FAIL once it no longer does,
-# so that the finding gets closed.
+# Exit status: 0 both hold, 1 one does not. The Enter cost the whole buffer until
+# 2026-12-07 (BUG-ZYE-014, corrected for v0.0.12) and was reported as KNOWN; since then it
+# is held to the same rule as the character.
 cd "$(dirname "$0")"
 Z="${ZYMBOL_BIN:-zymbol}"
 
@@ -30,13 +30,9 @@ for e in "" --tw; do
         [ "$1" = -v ] && echo "     $edit ($mode)  steps $s1 / $s2  copied $c1 / $c2  bytes $b1 / $b2"
         grows=no
         { [ "$s1" != "$s2" ] || [ $((c2 - c1)) -ge 100 ] || [ $((b2 - b1)) -ge 50000 ]; } && grows=yes
-        if [ $edit = char ]; then
-            [ $grows = no ] && echo "ok   cost of a character ($mode)" \
-                || { echo "FAIL cost of a character grows with the file ($mode)"; fail=1; }
-        else
-            [ $grows = yes ] && echo "KNOWN cost of a line grows with the file ($mode): BUG-ZYE-014" \
-                || { echo "FAIL cost of a line no longer grows ($mode): close BUG-ZYE-014"; fail=1; }
-        fi
+        what=character; [ $edit = line ] && what=line
+        [ $grows = no ] && echo "ok   cost of a $what ($mode)" \
+            || { echo "FAIL cost of a $what grows with the file ($mode)"; fail=1; }
     done
 done
 exit $fail

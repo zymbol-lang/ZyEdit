@@ -1,0 +1,12 @@
+# hypotheses/mid_array — evidence after the fix
+# date:    2026-12-07
+# binary:  interpreter/target/release/zymbol (zymbol 0.0.12 (alpha))
+# commit:  interpreter 42f2454 2026-12-07 (branch v0.0.12) plus the fix of BUG-ZYE-014, before its commit; release build --features db
+# command: bash hypotheses/mid_array/check.sh
+
+mid_array: one edit in the middle of 10 000 elements, zyvm and zytw
+  remove  zyvm bytes=0  zytw copied=0  costs the array: no
+  replace  zyvm bytes=0  zytw copied=0  costs the array: no
+  insert  zyvm bytes=0  zytw copied=0  costs the array: no
+  remove_range  zyvm bytes=0  zytw copied=0  costs the array: no
+  BUG-ZYE-014  FIXED
