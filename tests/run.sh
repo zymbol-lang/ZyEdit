@@ -43,9 +43,13 @@ for e in "" --tw; do
   for k in screen/*.keys; do
     n=$(basename "$k" .keys); D=$(mktemp -d -p "$W"); cp "screen/$n.fixture" "$D/f.txt"; files=f.txt
     [ -f "screen/$n.fixture2" ] && { cp "screen/$n.fixture2" "$D/g.txt"; files="f.txt g.txt"; }
+    # The one file nothing can read: a directory (a file that is not UTF-8 opens as Latin-1).
+    [ "$n" = locked ] && { rm "$D/f.txt"; mkdir "$D/f.txt"; }
     (cd "$D" && "$Z" run --timeout 30 $e --keys "$OLDPWD/$k" "$OLDPWD/../zyedit.zy" $files > "$W/s.out" 2>&1)
     [ "$1" = --regen ] && [ -z "$e" ] && cp "$W/s.out" "screen/$n.expected"
-    [ "$n" = locked ] && ! cmp -s "$D/f.txt" screen/locked.fixture && { echo "FAIL locked: the unreadable file was changed ($mode)"; fail=1; }
+    [ "$n" = locked ] && ! [ -d "$D/f.txt" ] && { echo "FAIL locked: the unreadable file was changed ($mode)"; fail=1; }
+    [ "$n" = latin1 ] && ! printf 'xbad \377\376 utf8\n' | cmp -s - "$D/f.txt" && { echo "FAIL latin1: Ctrl+S did not write the bytes back as they were ($mode)"; fail=1; }
+    [ "$n" = latin1 ] && ! printf 'x\343\201\223bad \303\277\303\276 utf8\n' | cmp -s - "$D/o.txt" && { echo "FAIL latin1: Save as did not write UTF-8 ($mode)"; fail=1; }
     [ "$n" = dirty ] && [ "$(cat "$D/f.txt")" != abx ] && { echo "FAIL dirty: the file does not hold what was saved ($mode)"; fail=1; }
     [ "$n" = crlf ] && ! printf 'aX\r\nY\r\nb\r\n' | cmp -s - "$D/f.txt" && { echo "FAIL crlf: the saved file is not all CRLF ($mode)"; fail=1; }
     diff -q "$W/s.out" "screen/$n.expected" >/dev/null && echo "ok   screen $n ($mode)" || { echo "FAIL screen $n ($mode)"; fail=1; }
@@ -59,7 +63,7 @@ done
 
 # The byte-exact round trip: open and save untouched.
 for e in "" --tw; do
-  for f in crlf:'a\r\nb\r\n' crlfnonl:'a\r\nb' mixed:'a\r\nb\nc\r\n' crend:'a\r\nb\r' nonl:'no newline' bom:'\xef\xbb\xbfbom\n' tabs:'tab\there\n\n\n' empty:''; do
+  for f in crlf:'a\r\nb\r\n' crlfnonl:'a\r\nb' mixed:'a\r\nb\nc\r\n' crend:'a\r\nb\r' nonl:'no newline' bom:'\xef\xbb\xbfbom\n' tabs:'tab\there\n\n\n' empty:'' latin1:'caf\351 \377\376\r\nl\361\r\n' broken:'ok \343\201 cut\n'; do
     printf "${f#*:}" > "$W/in"; rm -f "$W/out"
     "$Z" run $e roundtrip.zy "$W/in" "$W/out" >/dev/null 2>&1
     cmp -s "$W/in" "$W/out" && echo "ok   round trip ${f%%:*} (${e:-vm})" || { echo "FAIL round trip ${f%%:*} (${e:-vm})"; fail=1; }

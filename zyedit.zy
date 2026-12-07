@@ -218,16 +218,21 @@ delete_selection(lines<~, done<~, undone<~, g, ar, ac, row, col) {
     <~ (r1, c1)
 }
 
-// The lines of the file, its line ending, whether it must not be saved over, and what to
-// tell the person. A file that cannot be read (it is not valid UTF-8, GAP-ZYE-006) is never
-// replaced by an empty buffer that Ctrl+S would then write over it.
+// The lines of the file, its line ending, its encoding, and what to tell the person. The
+// encoding is "utf-8", or "latin-1" for bytes that are not UTF-8 (GAP-ZYE-006): each byte is
+// then the character of its own code, and Ctrl+S writes them back byte by byte, as they were.
+// A file that cannot be read at all is "unreadable", and is never replaced by an empty buffer
+// that Ctrl+S would then write over it.
 load(name) {
-    ? name$# == 0 { <~ ([""], "\n", #0, "") }
-    ? !io::exists(name) { <~ ([""], "\n", #0, "new file") }
-    text = io::read(name)
-    ? text$! { <~ ([""], "\n", #1, "cannot read {name}: Ctrl+S is off, Ctrl+T saves elsewhere") }
+    ? name$# == 0 { <~ ([""], "\n", "utf-8", "") }
+    ? !io::exists(name) { <~ ([""], "\n", "utf-8", "new file") }
+    raw = io::read_bytes(name)
+    ? raw$! { <~ ([""], "\n", "unreadable", "cannot read {name}: Ctrl+S is off, Ctrl+T saves elsewhere") }
+    (text, enc) = b::decode(raw)
+    note = ""
+    ? enc == "latin-1" { note = "not UTF-8: read as Latin-1, saved as it was" }
     eol = b::eol_of(text)
-    <~ (b::from_text(text, eol), eol, #0, "")
+    <~ (b::from_text(text, eol), eol, enc, note)
 }
 
 // Replaces what the find prompt found, one match at a time, asking about each. y replaces,
@@ -263,12 +268,12 @@ replace_each(lines<~, done<~, undone<~, shown<~, g, row, col, top, hs, name, sav
 }
 
 // ── buffers ───────────────────────────────────────────────────────────────
-// Every buffer is a tuple (lines, row, col, top, hs, done, undone, saved, name, locked, eol),
-// eol being the line ending it is saved with (b::eol_of). The one being edited lives in
+// Every buffer is a tuple (lines, row, col, top, hs, done, undone, saved, name, enc, eol),
+// eol being the line ending it is saved with (b::eol_of) and enc its encoding (load). The one being edited lives in
 // variables, and its slot in `bufs` holds `blank()`: a slot that kept a second reference to
 // the text would make the next keystroke copy all of it.
 
-blank() { <~ ([""], 1, 0, 1, 0, [], [], 0, "", #0, "\n") }
+blank() { <~ ([""], 1, 0, 1, 0, [], [], 0, "", "utf-8", "\n") }
 
 slot_dirty(slot) {
     (_l, _r, _c, _t, _h, done, _u, saved, _n, _k, _e) = slot
@@ -293,11 +298,12 @@ swap(bufs<~, cur, to, slot) {
     <~ next
 }
 
-// What the status line says after the file name: the line ending when it is CRLF, the
-// buffer's place among several, and a search that ignores case.
-tag_of(cur, n, nocase, eol) {
+// What the status line says after the file name: the line ending when it is CRLF, an
+// encoding that is not UTF-8, the buffer's place among several, and a search that ignores case.
+tag_of(cur, n, nocase, eol, enc) {
     out = ""
     ? eol == "\r\n" { out = " CRLF" }
+    ? enc == "latin-1" { out = out " latin-1" }
     ? n > 1 { out = out " [{cur}/{n}]" }
     ? nocase { out = out " nocase" }
     <~ out
@@ -308,7 +314,7 @@ tag_of(cur, n, nocase, eol) {
 >< args
 name = ""
 ? args$# > 0 { name = args[1] }
-(lines, eol, locked, note) = load(name)
+(lines, eol, enc, note) = load(name)
 row = 1
 col = 0
 top = 1
@@ -329,15 +335,15 @@ cur = 1
 ? args$# >= 2 {
     // the other files named on the command line, behind the first
     @ i:2..args$# {
-        bufs[cur]$~ (lines, row, col, top, hs, done, undone, saved, name, locked, eol)
+        bufs[cur]$~ (lines, row, col, top, hs, done, undone, saved, name, enc, eol)
         bufs = bufs$+ blank()
         cur = bufs$#
         name = args[i]
-        (lines, eol, locked, note) = load(name)
+        (lines, eol, enc, note) = load(name)
         (row, col, top, hs, done, undone, saved) = (1, 0, 1, 0, [], [], 0)
     }
-    slot = (lines, row, col, top, hs, done, undone, saved, name, locked, eol)
-    (lines, row, col, top, hs, done, undone, saved, name, locked, eol) = swap(bufs<~, cur, 1, slot)
+    slot = (lines, row, col, top, hs, done, undone, saved, name, enc, eol)
+    (lines, row, col, top, hs, done, undone, saved, name, enc, eol) = swap(bufs<~, cur, 1, slot)
     slot = blank()           // drop the second reference to the text
     cur = 1
 }
@@ -348,7 +354,7 @@ shown = []              // what render drew on each screen row (render explains)
 >>| {
     @ {
         (top, hs) = fit(lines, row, col, top, hs, numbers)
-        tag = tag_of(cur, bufs$#, nocase, eol)
+        tag = tag_of(cur, bufs$#, nocase, eol, enc)
         render(lines, row, col, top, hs, ar, ac, name, h::top_group(done) <> saved, note, tag, numbers, shown<~)
         note = ""
         (H, W) = >>?
@@ -365,22 +371,29 @@ shown = []              // what render drew on each screen row (render explains)
             go = 0                      // a buffer to switch to, set by Ctrl+N and the commands
             ? k == 0d19 || k == 0d20 {
                 target = name
-                ? k == 0d20 || name$# == 0 || locked {
+                ? k == 0d20 || name$# == 0 || enc == "unreadable" {
                     init = name
-                    ? locked { init = "" }
+                    ? enc == "unreadable" { init = "" }
                     (asked_name, target) = prompt("Save as: ", init)
                     ? !asked_name { target = "" }
                 }
+                // Ctrl+S writes a Latin-1 file back byte by byte; Save as writes UTF-8.
+                latin = enc == "latin-1" && k == 0d19
+                text = b::to_text(lines, eol)
+                wide = ""
+                ? latin { wide = b::not_latin1(text) }
                 ? target$# == 0 { note = "not saved" }
-                _? locked && target == name { note = "will not overwrite a file that could not be read" }
+                _? enc == "unreadable" && target == name { note = "will not overwrite a file that could not be read" }
+                _? wide$# > 0 { note = "'{wide}' is not Latin-1: Ctrl+T saves as UTF-8" }
                 _? target <> name && io::exists(target) && !confirmed("{target} exists. Overwrite? (y/n) ") {
                     note = "not saved"
                 }
                 _ {
-                    r = io::write(target, b::to_text(lines, eol))
+                    r = ##_
+                    ? latin { r = io::write_bytes(target, text) } _ { r = io::write(target, text) }
                     ? r$! { note = "could not save" } _ {
                         name = target
-                        locked = #0
+                        ? !latin { enc = "utf-8" }
                         saved = h::top_group(done)
                         g = g + 1           // a key typed after the save starts an edit of its own
                         note = "saved"
@@ -541,11 +554,11 @@ shown = []              // what render drew on each screen row (render explains)
                         }
                     }
                     ? at > 0 { go = at } _ {
-                        bufs[cur]$~ (lines, row, col, top, hs, done, undone, saved, name, locked, eol)
+                        bufs[cur]$~ (lines, row, col, top, hs, done, undone, saved, name, enc, eol)
                         bufs = bufs$+ blank()
                         cur = bufs$#
                         name = path
-                        (lines, eol, locked, note) = load(name)
+                        (lines, eol, enc, note) = load(name)
                         (row, col, top, hs, done, undone, saved) = (1, 0, 1, 0, [], [], 0)
                         ar = 0
                         marking = #0
@@ -619,7 +632,7 @@ shown = []              // what render drew on each screen row (render explains)
                 ? h::top_group(done) <> saved && !confirmed("Discard the changes of this buffer? (y/n) ") {
                     note = "not closed"
                 } _? bufs$# == 1 {
-                    (lines, row, col, top, hs, done, undone, saved, name, locked, eol) = blank()
+                    (lines, row, col, top, hs, done, undone, saved, name, enc, eol) = blank()
                     ar = 0
                     marking = #0
                 } _ {
@@ -628,15 +641,15 @@ shown = []              // what render drew on each screen row (render explains)
                     ? cur < 1 { cur = 1 }
                     slot = bufs[cur]
                     bufs[cur]$~ blank()
-                    (lines, row, col, top, hs, done, undone, saved, name, locked, eol) = slot
+                    (lines, row, col, top, hs, done, undone, saved, name, enc, eol) = slot
                     ar = 0
                     marking = #0
                     note = name
                 }
             }
             ? go >= 1 && go <> cur {
-                slot = (lines, row, col, top, hs, done, undone, saved, name, locked, eol)
-                (lines, row, col, top, hs, done, undone, saved, name, locked, eol) = swap(bufs<~, cur, go, slot)
+                slot = (lines, row, col, top, hs, done, undone, saved, name, enc, eol)
+                (lines, row, col, top, hs, done, undone, saved, name, enc, eol) = swap(bufs<~, cur, go, slot)
                 cur = go
                 ar = 0
                 marking = #0

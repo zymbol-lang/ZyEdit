@@ -106,8 +106,9 @@ for every item above.
 
 **Written** on 2026-10-26 and 2026-10-27, and every item above has a golden in `tests/`.
 Delete, line start/end and page up/down are provisional Ctrl keys (DIS-ZYE-001); clusters
-are approximated (GAP-ZYE-007); a file that is not valid UTF-8 opens as an empty buffer that
-Ctrl+S refuses to write over the original (GAP-ZYE-006). Not closed: its findings are open.
+are approximated (GAP-ZYE-007); a file that is not valid UTF-8 opened as an empty buffer that
+Ctrl+S refused to write over the original (GAP-ZYE-006) until 2026-12-07, when it began to open
+as Latin-1 and be saved back byte by byte. Not closed: its findings are open.
 
 ### Stage 2 — an editor, not a text field
 
@@ -176,7 +177,12 @@ showed it.
 - **Bytes** — confirmed in part on 2026-10-26 (`tests/roundtrip.zy`): CRLF, mixed line
   endings, a missing final newline, a byte-order mark and trailing tabs and blank lines all
   come back byte for byte, in both engines, and an edited CRLF file is saved all CRLF
-  (`tests/screen/crlf`). A file that is not valid UTF-8 cannot be read at all (GAP-ZYE-006).
+  (`tests/screen/crlf`). A file that is not valid UTF-8 — Latin-1, or UTF-8 cut short —
+  opens as Latin-1 since 2026-12-07 (GAP-ZYE-006): each byte is the character of its own code,
+  the status line says `latin-1`, Ctrl+S writes the bytes back as they were and refuses a
+  character past `0xFF`, and Save as writes UTF-8 (`tests/screen/latin1`, and the `latin1` and
+  `broken` round trips). Only a file nothing can read, such as a directory, is still never
+  written over (`tests/screen/locked`).
 - **Cost** — measured with `--count` (`tests/cost.sh`). A typed character in the middle of the
   file costs the same at 100 lines as at 10 000, in both engines, provided the buffer is
   passed by reference. An Enter does not: inserting a line into the array costs the whole

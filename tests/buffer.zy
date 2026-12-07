@@ -86,3 +86,10 @@ l = b::from_text("a\r\nbc\r", "\r\n")
 >> l$# " " l[1]$# " " l[2]$# " " (b::to_text(l, "\r\n") == "a\r\nbc\r") ¶
 l = b::from_text("a\r\nb\n", "\n")
 >> l[1]$# " " (b::to_text(l, "\n") == "a\r\nb\n") ¶
+
+// a file's encoding: UTF-8 when its bytes are, Latin-1 otherwise, each byte its own character
+(t, enc) = b::decode("caf" |0xC3| |0xA9|)
+>> t " " enc ¶
+(t, enc) = b::decode("caf" |0xE9| " " |0xFF| |0xFE|)
+>> t$# " " enc " " #|t[4]| ¶
+>> "[" b::not_latin1(t) "][" b::not_latin1(t "こ") "][" b::not_latin1("") "]" ¶

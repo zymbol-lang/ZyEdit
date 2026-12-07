@@ -15,8 +15,27 @@
 
 # buffer {
     <# std/term => t
+    <# std/text => tx
 
-    #> { eol_of, from_text, to_text, before, after, continues, snap, next_boundary, prev_boundary, cluster_at, view, expand, cell, end_pos, text_range, insert_text, delete_range, order, fold, find_next, matches, indent_of, unindent_amount, clamp, left, right, up, down, home, end }
+    #> { decode, not_latin1, eol_of, from_text, to_text, before, after, continues, snap, next_boundary, prev_boundary, cluster_at, view, expand, cell, end_pos, text_range, insert_text, delete_range, order, fold, find_next, matches, indent_of, unindent_amount, clamp, left, right, up, down, home, end }
+
+    // A file's bytes (io::read_bytes) as a text, and the encoding they were in: "utf-8" when
+    // they are UTF-8, and otherwise "latin-1", where each byte is already the character of its
+    // own code — so nothing is lost, and writing the text back byte by byte gives the file it
+    // was (GAP-ZYE-006).
+    decode(raw) {
+        text = tx::from_utf8(raw)
+        ? text$! { <~ (raw, "latin-1") }
+        <~ (text, "utf-8")
+    }
+
+    // The first character Latin-1 cannot hold, one past 0xFF, as a text; "" when every one fits.
+    not_latin1(text) {
+        @ c:text {
+            ? c > 0xFF { <~ "{c}" }
+        }
+        <~ ""
+    }
 
     // The line ending of a text: "\r\n" when every line ending in it is a CR LF (and there
     // is at least one), "\n" otherwise. A text with mixed endings is read as "\n", so its
