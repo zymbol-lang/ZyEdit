@@ -63,12 +63,12 @@
 |----|------|--------|----------|--------|
 | [DIS-ZYE-001](#dis-zye-001) | DIS | entrada de teclado (los 2 motores con terminal) | Inicio, Fin, RePág, AvPág, Supr, F1–F12 y Shift+Tab llegan **todas como `0d0`**, el mismo valor con el que `<<\|?` dice «no hay tecla» | **corregido** · 2026-11-22, v0.0.12: glifos (D-13) |
 | [DIS-ZYE-002](#dis-zye-002) | DIS | entrada de teclado | un modificador sobre una tecla que no es letra **se pierde**: Shift+→ y Ctrl+→ llegan como → | **corregido** · 2026-11-22, v0.0.12: `<<\| k, m` (D-14) |
-| [DIS-ZYE-003](#dis-zye-003) | DIS | entrada de teclado | tres combinaciones llegan **disfrazadas de una tecla imprimible**: Ctrl+/ como `7`, Ctrl+Espacio como espacio, Alt+x como `x` | **corregido con resto** · 2026-11-22, v0.0.12: `<<\| k, m` (D-14); Ctrl+/ sigue siendo `7` en un terminal |
+| [DIS-ZYE-003](#dis-zye-003) | DIS | entrada de teclado | tres combinaciones llegan **disfrazadas de una tecla imprimible**: Ctrl+/ como `7`, Ctrl+Espacio como espacio, Alt+x como `x` | **corregido** · 2026-11-22, v0.0.12: `<<\| k, m` (D-14); el resto (Ctrl+/ es `7` en un terminal) lo impone el terminal (D-33, 2026-12-08) |
 | [DIS-ZYE-004](#dis-zye-004) | DIS | `>>\|` | ~~dentro de `>>\|` el cursor del terminal está **oculto**, y nada en el lenguaje lo muestra ni lo coloca~~ | **corregido** · 2026-11-23, v0.0.12 (D-16) |
-| [DIS-ZYE-005](#dis-zye-005) | DIS | procesos / el lenguaje | las comprobaciones de las hipótesis **no se pueden escribir en Zymbol**: ningún programa puede arrancar otro en un terminal, mandarle teclas y leer lo que dibuja | **abierto** · diseño en `zymbol-design/PROCESSES.md` (2026-12-07), sin decidir; para v0.0.13 |
+| [DIS-ZYE-005](#dis-zye-005) | DIS | procesos / el lenguaje | las comprobaciones de las hipótesis **no se pueden escribir en Zymbol**: ningún programa puede arrancar otro en un terminal, mandarle teclas y leer lo que dibuja | **decidido** · 2026-12-08 (D-32): `std/proc`, según `zymbol-design/PROCESSES.md`; se construye en v0.0.13 |
 | [GAP-ZYE-006](#gap-zye-006) | GAP | `std/io` | ~~un fichero que no es UTF-8 válido **no se puede abrir**: `io::read` devuelve `##IO(stream did not contain valid UTF-8)` y no hay lectura de bytes~~ | **corregido** · 2026-11-24, v0.0.12 (D-22); el resto, en ZyEdit, el 2026-12-07 (D-29) |
 | [GAP-ZYE-007](#gap-zye-007) | GAP | cadenas / `std/term` | ~~el lenguaje no segmenta en **clústeres de grafemas**: un `Char` es un punto de código, y el editor tiene que aproximar el clúster a mano con `t::width(c) == 0`~~ | **corregido** · 2026-11-23, v0.0.12 (D-19) |
-| [GAP-ZYE-008](#gap-zye-008) | GAP | texto → número | ~~no hay forma de leer `"42"` como Int~~ — `#\|texto\|` lo hace; lo que falla es que `###"42"` y `##."42"` no dicen que existe | **retirado como incapacidad** · el error sin guía sigue abierto para v0.0.12 |
+| [GAP-ZYE-008](#gap-zye-008) | GAP | texto → número | ~~no hay forma de leer `"42"` como Int~~ — `#\|texto\|` lo hace; lo que falla es que `###"42"` y `##."42"` no dicen que existe | **retirado como incapacidad** · el error sin guía, **corregido** el 2026-12-08, v0.0.12 (D-34) |
 | [BUG-ZYE-009](#bug-zye-009) | BUG | parser | ~~`lines$-[r1 + 1..r2]` y `@ i:r1 + 1..r2 - 1` falla en los dos motores de Rust con *«ranges can only be used in for-each loops»*: el `..` toma por la izquierda sólo el último operando; zyjs lo acepta~~ | **corregido** · 2026-12-07, v0.0.12 (D-31) |
 | [GAP-ZYE-010](#gap-zye-010) | GAP | cadenas | ~~no se encuentra conversión de mayúsculas a minúsculas (ni al revés): buscar sin distinguirlas exige una tabla propia, y sólo ASCII~~ | **corregido** · 2026-11-23, v0.0.12 (D-18) |
 | [BUG-ZYE-011](#bug-zye-011) | BUG | `zymbol-vm` | ~~tras `(a, k) = v[1]` y `v[1]$~ otra`, la VM copia entero el array `a` en la primera edición; el tree-walker no copia nada~~ | **corregido** · 2026-12-07, v0.0.12; destapó una divergencia de salida, corregida con él |
@@ -315,6 +315,15 @@ llegue con Ctrl o Alt; Ctrl+/ ya no escribe un `7`, ni Alt+x una `x` (`tests/scr
 no cuenta, porque sobre texto no se informa (D-15) y Shift+Enter debe partir la línea. El punto 2
 sigue como estaba.
 
+**El punto 2, cerrado sin cambiar nada (2026-12-08, D-33).** El autor decidió no pedir al
+terminal el protocolo de teclado de kitty en la v0.0.12. Con `m` ningún programa confunde ya la
+combinación con texto; lo que falta es poder usar Ctrl+/ como atajo, y eso no se consigue en
+todos los terminales: el protocolo lo entienden sólo algunos emuladores, pide una consulta al
+arrancar que en un pty puede quedarse sin respuesta, y hay que deshacerlo al salir también
+después de un fallo. El byte `1f` es del terminal, como el de Ctrl+I y Tab, así que el resto
+pasa a [Lo que impone el terminal](#lo-que-impone-el-terminal-y-no-es-un-hallazgo). Pedir el
+protocolo cuando el terminal lo anuncie queda como alternativa para la v0.0.13.
+
 ---
 
 ## DIS-ZYE-004
@@ -439,7 +448,16 @@ que el autor tiene que contestar (P-1 a P-7), con opciones, ejemplos y una recom
 - primero tuberías y después el terminal;
 - todo termina con el programa.
 
-Se plantea decidirlo en v0.0.12 y construirlo en v0.0.13 (D-04). **Sigue abierto.**
+Se plantea decidirlo en v0.0.12 y construirlo en v0.0.13 (D-04). ~~**Sigue abierto.**~~
+
+**DECIDIDO (2026-12-08, D-32).** El autor eligió la opción A en las siete preguntas y en una
+octava añadida ese mismo día. La P-8 decide adónde va lo que el proceso hijo escribe en su
+salida de errores, y la respuesta es un tercer flujo que se lee con `p::read_err`. Las
+alternativas fallaban: heredada, pinta sobre la pantalla de `>>|`; mezclada con la salida,
+rompe las respuestas de `zymbol lsp`; y si nadie la lee, el hijo se para cuando se llena la
+tubería. `PROCESSES.md` recoge además que escribir nunca espera: un hilo del anfitrión le pasa
+los datos al hijo, y el lenguaje sigue sin hilos. **Se construye en la v0.0.13**; hasta entonces
+el hallazgo sigue sin su «después», que es el mismo de arriba.
 
 ---
 
@@ -586,6 +604,28 @@ de menos a más, a elegir por el autor:
 
 **Su «después»:** la sonda de arriba da un error con la línea de ayuda, y un caso en `zyquality/`
 (o una celda de ZyDDT sobre mensajes) la sujeta.
+
+**CORREGIDO (2026-12-08, v0.0.12, D-34): las opciones 1 y 2, sin cambiar el lenguaje.** En los
+cuatro motores, `###`, `##.` y `##!` sobre un String, y `+` entre un texto y un número, añaden la
+ayuda en la línea siguiente; entre dos textos `+` sólo habla de yuxtaponer, porque no puede haber
+querido otra cosa. Y `zymbol check` (el de Rust y el del navegador) rechaza el cast antes de
+ejecutar cuando sabe que el operando es un String, igual que rechaza `##!` sobre un Char desde la
+D-25:
+
+```
+x = ###"42"
+error: '###' requires a numeric value, got String
+  = help: to read a text as a number, write #|text|
+
+"12" + 1     // en ejecución
+Runtime error: + is arithmetic only — use juxtaposition to concatenate strings: "a" b "c"
+help: to read a text as a number, write #|text|
+```
+
+**Su «después»:** la sonda de arriba da el error con la línea de ayuda en los cuatro motores, y
+lo sujetan `zyquality/corpus/errors/runtime/cast_on_text_caught.zy` (los tres casts y `+`,
+atrapados, con un texto que los analizadores no conocen) y `corpus/errors/semantic/cast_on_text.zy`
+(el rechazo estático).
 
 ---
 
@@ -1065,6 +1105,12 @@ teclado de los terminales, iguales para cualquier programa en cualquier lenguaje
   escritas, y copiar hacia fuera necesita OSC 52, que no todos los emuladores aceptan. La etapa 2
   empieza con un portapapeles interno.
 
-El protocolo de teclado de kitty, que ya aceptan varios emuladores, resuelve las dos primeras
-(distingue Ctrl+Shift+S y Ctrl+I de Tab). Pedírselo al terminal sería un cambio del lenguaje,
-no de ZyEdit, y se plantearía junto a DIS-ZYE-002 si el autor lo considera.
+- **Ctrl+/ es el mismo byte que Ctrl+7 y Ctrl+_** (`1f`), y crossterm lo lee como Ctrl+7:
+  `<<| k, m` da `7` con `m = 4`. Lo mismo Ctrl+\\, Ctrl+] y Ctrl+^, que llegan como `4`, `5` y
+  `6`. En el navegador sí llega `/`. Es el resto de [DIS-ZYE-003](#dis-zye-003); ZyEdit no
+  escribe nada que llegue con Ctrl, y Ctrl+/ no puede ser un atajo en un terminal.
+
+El protocolo de teclado de kitty, que ya aceptan varios emuladores, resuelve las dos primeras y la
+última (distingue Ctrl+Shift+S, Ctrl+I de Tab y Ctrl+/ de Ctrl+7). Pedírselo al terminal sería un
+cambio del lenguaje, no de ZyEdit. El autor decidió el 2026-12-08 no hacerlo en la v0.0.12 (D-33):
+sólo lo entienden algunos emuladores, y un mismo programa respondería distinto según el terminal.

@@ -140,7 +140,9 @@ ZyEdit becomes a client of `zymbol lsp`: diagnostics in the gutter, hover, go to
 **This stage probably cannot start in today's language.** `<\ cmd \>` runs a command to
 completion and returns its output, and a language server is a process that stays alive and
 talks back. DIS-ZYE-005 already records this, found before any editor code by the
-hypotheses' own checks. The stage begins with the language change that closes it.
+hypotheses' own checks. The stage begins with the language change that closes it: decided
+on 2026-12-08 as a module `std/proc` (`zymbol-design/PROCESSES.md`), to be built in v0.0.13,
+pipes first and the terminal second.
 
 ### Stage 5 — a terminal panel, in the style of VS Code
 
