@@ -22,6 +22,7 @@
 
 
  f.txt  1:2/3
+[cursor 1,4]
 1 a   b
 2     x   yz
 3
@@ -46,6 +47,7 @@
 
 
  f.txt  1:5/3
+[cursor 1,7]
 1 a   b
 2     x   yz
 3
@@ -70,6 +72,7 @@
 
 
  f.txt  2:6/3
+[cursor 2,8]
 1 a   b
 2     x   yz
 3
@@ -94,6 +97,7 @@
 
 
  f.txt  2:11/3
+[cursor 2,13]
 1 a   b
 2     x   yz
 3
@@ -118,3 +122,4 @@
 
 
  f.txt  2:11/3  saved
+[cursor 2,13]

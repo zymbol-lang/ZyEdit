@@ -22,6 +22,7 @@
 
 
  f.txt SEL  1:8/3
+[cursor 1,10]
 1 the cat sat on the mat
 2 the end of the cat
 3
@@ -46,6 +47,7 @@
 
 
  f.txt SEL  2:19/3
+[cursor 2,21]
 1 the cat sat on the mat
 2 the end of the cat
 3
@@ -70,6 +72,7 @@
 
 
  f.txt SEL  1:8/3
+[cursor 1,10]
 1 the cat sat on the mat
 2 the end of the cat
 3
@@ -94,6 +97,7 @@
 
 
  f.txt SEL  2:19/3  replace? y n a Esc
+[cursor 2,21]
 1 the cat sat on the mat
 2 the end of the dog
 3
@@ -118,6 +122,7 @@
 
 
  f.txt [+]  2:19/3  replaced 1
+[cursor 2,21]
 1 the cat sat on the mat
 2 the end of the cat
 3
@@ -142,6 +147,7 @@
 
 
  f.txt  2:16/3
+[cursor 2,18]
 1 the cat sat on the mat
 2 the end of the cat
 3
@@ -166,6 +172,7 @@
 
 
  f.txt  2:16/3
+[cursor 2,18]
 1 the cat sat on the mat
 2 the end of the cat
 3
@@ -190,6 +197,7 @@
 
 
  f.txt  2:16/3  no such line
+[cursor 2,18]
 1 the cat sat on the mat
 2 the end of the cat
 3
@@ -214,6 +222,7 @@
 
 
  f.txt  2:16/3  not found
+[cursor 2,18]
 1 the cat sat on the mat
 2 the end of the cat
 3
@@ -238,3 +247,4 @@
 
 
  f.txt  2:16/3  not found
+[cursor 2,18]

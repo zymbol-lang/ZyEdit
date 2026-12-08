@@ -22,6 +22,7 @@
 
 
  f.txt [+]  3:6/4
+[cursor 3,8]
 1 if x:
 2         y
 3         z
@@ -46,6 +47,7 @@
 
 
  f.txt [+] SEL  2:10/4
+[cursor 2,12]
 1 if x:
 2     y
 3     z
@@ -70,6 +72,7 @@
 
 
  f.txt [+] SEL  2:6/4
+[cursor 2,8]
 1 if x:
 2     y
 3
@@ -94,6 +97,7 @@
 
 
  f.txt [+]  3:5/4
+[cursor 3,7]
 1 if x:
 2     y
 3
@@ -118,3 +122,4 @@
 
 
  f.txt [+]  3:5/4  unsaved changes: Ctrl+Q again to quit
+[cursor 3,7]

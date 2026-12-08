@@ -19,13 +19,13 @@ gutter_width(lines, numbers) {
     <~ ("{total}")$# + 1
 }
 
-// What screen row shows of line n: (text, x, sel, sx, under, cx). `text` is the line from
-// column hs, starting x columns in (a wide glyph cut by the edge leaves a gap); `sel` is the
-// selected part of it, sx columns in ("" when none); `under` is what the caret covers, cx
-// columns in (cx = -1 when the caret is on another line). Past the end of the text, nothing.
-// (r1, c1, r2, c2) is the selection in reading order, r1 = 0 when there is none.
-row_view(lines, n, row, col, hs, wt, r1, c1, r2, c2) {
-    ? n > lines$# { <~ ("", 0, "", 0, "", -1) }
+// What screen row shows of line n: (text, x, sel, sx). `text` is the line from column hs,
+// starting x columns in (a wide glyph cut by the edge leaves a gap); `sel` is the selected
+// part of it, sx columns in ("" when none). Past the end of the text, nothing. (r1, c1, r2,
+// c2) is the selection in reading order, r1 = 0 when there is none. The caret is not drawn:
+// it is the terminal's own cursor (D-16), placed by render.
+row_view(lines, n, hs, wt, r1, c1, r2, c2) {
+    ? n > lines$# { <~ ("", 0, "", 0) }
     line = lines[n]
     (text, x) = b::view(b::expand(line), hs)
     sel = ""
@@ -43,18 +43,13 @@ row_view(lines, n, row, col, hs, wt, r1, c1, r2, c2) {
             ? wt - sx > 0 { sel = t::truncate(sel, wt - sx) } _ { sel = "" }
         }
     }
-    under = ""
-    cx = -1
-    ? n == row {
-        (under, ux) = b::cell(line, col)
-        cx = ux - hs
-    }
-    <~ (text, x, sel, sx, under, cx)
+    <~ (text, x, sel, sx)
 }
 
 // Draws what changed since the last frame, as serpiente and GO do. `shown` holds the size the
 // screen was drawn at, then one key per text row; a row whose key is the same is not drawn
-// again, so moving the caret along a line draws one row and the status line, not the screen.
+// again, so moving the caret along a line draws only the status line: the caret is the
+// terminal's cursor, put back where it belongs at the end of every frame (D-16).
 // A row is drawn whole and padded to the width, so nothing of what it held before survives
 // without clearing the screen. The status line is drawn every frame, because the prompts
 // write over it. A change of size clears the screen and draws everything.
@@ -78,8 +73,8 @@ render(lines, row, col, top, hs, ar, ac, name, dirty, note, tag, numbers, shown<
     ? body >= 1 {
         @ i:1..body {
             n = top + i - 1
-            (text, x, sel, sx, under, cx) = row_view(lines, n, row, col, hs, wt, r1, c1, r2, c2)
-            key = "{gw}|{n}|{x}|{text}|{sx}|{sel}|{cx}|{under}"
+            (text, x, sel, sx) = row_view(lines, n, hs, wt, r1, c1, r2, c2)
+            key = "{gw}|{n}|{x}|{text}|{sx}|{sel}"
             ? n > lines$# { key = "past the end" }      // an empty line has the key above
             ? shown$# <= i { shown = shown$+ "" }
             ? shown[i + 1] <> key {
@@ -92,8 +87,6 @@ render(lines, row, col, top, hs, ar, ac, name, dirty, note, tag, numbers, shown<
                         >>~ (i, 1) > shown_text
                     }
                     ? sel$# > 0 { >>~ (i, gw + sx + 1, 0, 16, 250) > sel }
-                    // the caret: the cluster under the cursor, or a space past the end, reversed
-                    ? cx >= 0 { >>~ (i, gw + cx + 1, 0, 16, 250) > under }
                 }
                 shown[i + 1]$~ key
             }
@@ -108,6 +101,7 @@ render(lines, row, col, top, hs, ar, ac, name, dirty, note, tag, numbers, shown<
     (_under, ux) = b::cell(lines[row], col)
     status = " " name mark tag selecting "  " row ":" (ux + 1) "/" lines$# "  " note
     >>~ (H, 1, 0, 16, 250) > t::pad_right(status, W)
+    >>~ (row - top + 1, gw + ux - hs + 1)       // the terminal's cursor, on the caret (D-16)
 }
 
 // The first column to draw so that the caret, and the cluster under it, are on screen.
@@ -160,6 +154,7 @@ help_screen() {
         i = i + 1
         >>~ (i, 1) > line
     }
+    >>~ (0, 0)                  // no cursor on the help screen
     <<| _k
 }
 
@@ -171,7 +166,9 @@ prompt(label, init) {
     text = init
     @ {
         >>~ (H, 1) > t::pad_right(label text, W)
-        >>~ (H, t::width(label text) + 1, 0, 16, 250) > " "
+        cx = t::width(label text) + 1
+        ? cx > W { cx = W }
+        >>~ (H, cx)
         <<| k
         ? k == '\n' { <~ (#1, text) }
         _? k == 0d27 { <~ (#0, "") }
@@ -184,6 +181,9 @@ prompt(label, init) {
 confirmed(question) {
     (H, W) = >>?
     >>~ (H, 1) > t::pad_right(question, W)
+    cx = t::width(question) + 1
+    ? cx > W { cx = W }
+    >>~ (H, cx)
     <<| k
     <~ k == 'y' || k == 'Y'
 }

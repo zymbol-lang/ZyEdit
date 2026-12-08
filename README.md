@@ -168,8 +168,8 @@ showed it.
   moved to the new keys yet.
 - **The caret** — confirmed on 2026-10-20 (`hypotheses/cursor/`): `>>|` hides the terminal's
   cursor and nothing shows it (DIS-ZYE-004). Corrected for v0.0.12 (2026-11-23, D-16):
-  `>>~ (row, col)` with nothing to print shows the terminal's cursor there. ZyEdit still draws
-  its own caret; it has not moved to the terminal's yet.
+  `>>~ (row, col)` with nothing to print shows the terminal's cursor there. Since 2026-12-07
+  ZyEdit's caret is the terminal's cursor, and moving it redraws the status line alone.
 - **Resizing** — confirmed on 2026-10-27 with a real pty (`hypotheses/resize/`): `>>?` answers
   the new size, but a program waiting on `<<|` is not told (GAP-ZYE-012). Corrected for
   v0.0.12 (2026-11-23, D-17): `<<|` is woken by `'⤢'`, and ZyEdit waits on `<<| k` again

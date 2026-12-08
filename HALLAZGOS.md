@@ -339,6 +339,15 @@ con golden de los bytes, y en `zyquality/corpus/output/cursor_pantalla.zy` bajo 
 dos motores del navegador quedan atados a ese golden por `web/tests/test_keys.mjs`. ZyEdit
 todavía pinta su propio caret: pasarse al cursor del terminal es trabajo de la aplicación.
 
+**Hecho en la aplicación (2026-12-07):** el caret es el cursor del terminal. `render` termina con
+`>>~ (fila, col)` sobre la celda del cursor y ya no pinta nada invertido para él; la selección sí
+sigue invertida. Las preguntas de la última fila ponen el cursor tras su texto, y la pantalla de
+ayuda lo oculta con `>>~ (0, 0)`. Moverse por una línea ya no redibuja ninguna fila de texto,
+sólo la barra de estado. `tests/pty/check.py` lo comprueba en un terminal de verdad en los dos
+motores de Rust (el cursor visible y sobre el carácter que toca, antes y después de moverse, y
+nada invertido para el caret), y los goldens de `--keys` ganan su línea `[cursor f,c]` en cada
+fotograma.
+
 ---
 
 ## DIS-ZYE-005

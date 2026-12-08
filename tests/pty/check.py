@@ -15,7 +15,8 @@ ZY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "zyedi
 ENGINE = sys.argv[1:] or []
 
 class Screen:
-    """Just enough of a terminal for what ZyEdit emits: cursor moves, clears and SGR."""
+    """Just enough of a terminal for what ZyEdit emits: cursor moves, showing and hiding the
+    cursor, clears and SGR."""
     def __init__(self, rows, cols):
         self.resize(rows, cols)
     def resize(self, rows, cols):
@@ -24,6 +25,7 @@ class Screen:
         self.rev = [[False] * cols for _ in range(rows)]
         self.r = self.c = 0
         self.reverse = False
+        self.visible = True
     def feed(self, data):
         i = 0
         while i < len(data):
@@ -37,6 +39,8 @@ class Screen:
                 if cmd in "Hf":
                     self.r = max(nums[0] - 1, 0) if nums else 0
                     self.c = max(nums[1] - 1, 0) if len(nums) > 1 else 0
+                elif cmd in "hl" and arg == "?25":
+                    self.visible = cmd == "h"
                 elif cmd == "J" and (nums[0] if nums else 0) == 2:
                     self.text = [[" "] * self.cols for _ in range(self.rows)]
                     self.rev = [[False] * self.cols for _ in range(self.rows)]
@@ -57,6 +61,10 @@ class Screen:
                     self.rev[self.r][self.c] = self.reverse
                 self.c += 1; i += 1
     def line(self, n): return "".join(self.text[n]).rstrip()
+    def under_cursor(self):
+        """What the terminal's cursor stands on, or None when it is hidden."""
+        if not self.visible or not (0 <= self.r < self.rows and 0 <= self.c < self.cols): return None
+        return self.text[self.r][self.c]
     def reversed_text(self, n):
         return "".join(ch for ch, r in zip(self.text[n], self.rev[n]) if r)
 
@@ -105,18 +113,22 @@ pid, fd, scr = start("f.txt")
 pump(fd, scr, 1.5)
 check("starts and shows the file", "hello" in scr.line(0) and "world" in scr.line(1), scr.line(0))
 check("the status bar is on the last row", "f.txt" in scr.line(23), scr.line(23))
-check("the caret is drawn reversed on the first character", scr.reversed_text(0).strip().startswith("h"),
-      repr(scr.reversed_text(0)))
+# The caret is the terminal's own cursor (DIS-ZYE-004, D-16), not a cell drawn reversed.
+check("the terminal's cursor is shown on the first character", scr.under_cursor() == "h" and scr.r == 0,
+      f"visible: {scr.visible}, at {scr.r + 1},{scr.c + 1}: {scr.under_cursor()!r}")
+check("nothing is drawn reversed for the caret", scr.reversed_text(0).strip() == "", repr(scr.reversed_text(0)))
 
 send(fd, scr, b"X")
 check("a printable key is inserted", "Xhello" in scr.line(0), scr.line(0))
 drawn = send(fd, scr, b"\x1b[B")              # xterm's Down
 check("the arrow decodes to a move", " 2:2" in scr.line(23) or "2:2/" in scr.line(23), scr.line(23))
-# Only the rows that changed are drawn (GAP-ZYE-015): a move clears nothing, and draws the
-# two rows the caret left and reached, and the status line.
-rows = {int(m) for m in re.findall(r"\x1b\[(\d+);\d+H", drawn)}
-check("moving the caret draws only what changed", "\x1b[2J" not in drawn and rows == {1, 2, 24},
+# Only the rows that changed are drawn (GAP-ZYE-015): a move clears nothing and draws the
+# status line alone; the last move of the frame is the cursor's, which shows it there.
+rows = {int(m) for m in re.findall(r"\x1b\[(\d+);\d+H(?!\x1b\[\?25h)", drawn)}
+check("moving the caret draws only what changed", "\x1b[2J" not in drawn and rows == {24},
       f"clear: {'yes' if chr(27) + '[2J' in drawn else 'no'}, rows drawn: {sorted(rows)}")
+check("the cursor follows the move (2:2, the o of world)", scr.under_cursor() == "o" and scr.r == 1,
+      f"visible: {scr.visible}, at {scr.r + 1},{scr.c + 1}: {scr.under_cursor()!r}")
 send(fd, scr, b"\x02"); send(fd, scr, b"\x1b[C"); send(fd, scr, b"\x1b[C")        # Ctrl+B, Right, Right
 check("the selection is drawn reversed", len(scr.reversed_text(1).strip()) >= 2 and "SEL" in scr.line(23),
       repr(scr.reversed_text(1)) + " | " + scr.line(23))
