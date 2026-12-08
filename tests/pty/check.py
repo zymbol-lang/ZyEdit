@@ -129,7 +129,7 @@ check("moving the caret draws only what changed", "\x1b[2J" not in drawn and row
       f"clear: {'yes' if chr(27) + '[2J' in drawn else 'no'}, rows drawn: {sorted(rows)}")
 check("the cursor follows the move (2:2, the o of world)", scr.under_cursor() == "o" and scr.r == 1,
       f"visible: {scr.visible}, at {scr.r + 1},{scr.c + 1}: {scr.under_cursor()!r}")
-send(fd, scr, b"\x02"); send(fd, scr, b"\x1b[C"); send(fd, scr, b"\x1b[C")        # Ctrl+B, Right, Right
+send(fd, scr, b"\x1b[1;2C"); send(fd, scr, b"\x1b[1;2C")      # xterm's Shift+Right, twice
 check("the selection is drawn reversed", len(scr.reversed_text(1).strip()) >= 2 and "SEL" in scr.line(23),
       repr(scr.reversed_text(1)) + " | " + scr.line(23))
 send(fd, scr, b"\x1b")                        # Esc, alone

@@ -2,18 +2,20 @@
 
 A terminal text editor written in [Zymbol](https://zymbol-lang.org).
 
-> **Status (2026-10-27): stages 1 and 2 are written; 3 to 5 are not started.**
+> **Status (2026-12-08): stages 1 and 2 are written; 3 to 5 are not started.**
 > `zyedit.zy` opens and saves files byte for byte, with several buffers, line numbers, tabs
 > drawn to 4 columns, cluster-wise cursor movement and scrolling in both directions. It has
-> undo/redo, a selection with an internal clipboard, find, replace one by one, go to line,
+> undo/redo, a selection with an internal clipboard, find forwards and backwards, replace one
+> by one, moving by word, go to line,
 > auto-indent, indent/unindent and a help screen, and it redraws when the window is resized.
 > It draws only the screen rows that changed since the last frame, as serpiente and GO do.
 > `tests/run.sh` holds it: the pure modules in all three engines, the screen in both Rust
 > engines through `--keys` and through a real pty.
 >
-> **Not yet:** Delete, Home/End, Page Up/Down and Shift/Ctrl+arrow (provisional Ctrl keys
-> stand in, [below](#the-keys-that-stand-in-until-v0012)), moving by word, searching
-> backwards. A file whose lines all
+> Since 2026-12-08 the keys are a GUI editor's (Delete, Home/End, Page Up/Down, Shift to
+> select, Ctrl+arrows by word, F3), and the caret is the terminal's own cursor.
+>
+> **Not yet:** a file whose lines all
 > end in CRLF is edited without its CRs and saved with them; a file with mixed line endings
 > keeps its CRs inside the lines, so there End and → stop after a `\r`.
 >
@@ -105,7 +107,8 @@ Open a file, or start an empty buffer, then move around, type, delete, save and 
 for every item above.
 
 **Written** on 2026-10-26 and 2026-10-27, and every item above has a golden in `tests/`.
-Delete, line start/end and page up/down are provisional Ctrl keys (DIS-ZYE-001); clusters
+Delete, line start/end and page up/down were provisional Ctrl keys (DIS-ZYE-001) until
+2026-12-08, when the glyphs of D-13 replaced them; clusters
 were approximated (GAP-ZYE-007) until 2026-12-07, when `tx::graphemes` took over; a file that is not valid UTF-8 opened as an empty buffer that
 Ctrl+S refused to write over the original (GAP-ZYE-006) until 2026-12-07, when it began to open
 as Latin-1 and be saved back byte by byte. Not closed: its findings are open.
@@ -116,8 +119,9 @@ Undo and redo, a selection with an internal clipboard (copy, cut, paste), search
 and several buffers.
 
 **Written** on 2026-10-27, with replace, auto-indent and indent/unindent besides. Selecting
-starts with Ctrl+B rather than Shift+arrow (DIS-ZYE-002); search goes forward only, and
-there is no moving by word, because neither has a key left until Ctrl+arrow arrives.
+started with Ctrl+B rather than Shift+arrow (DIS-ZYE-002), and search went forward only with no
+moving by word, until 2026-12-08: Shift+arrows select, Ctrl+arrows move by word and Shift+F3
+searches backwards.
 
 ### Stage 3 — highlighting, in a format of its own
 
@@ -164,8 +168,8 @@ showed it.
 
   All three are corrected for v0.0.12 (2026-11-22, decisions D-13 to D-15): the keys arrive as
   glyphs (`⇱ ⇲ ⇞ ⇟ ⌦ ⇤`, `①`–`⑫`), and `<<| k, m` gives the modifiers as an Int. DIS-ZYE-003
-  keeps a remainder: in a terminal Ctrl+/ still arrives as `7` (with `m = 4`). ZyEdit has not
-  moved to the new keys yet.
+  keeps a remainder: in a terminal Ctrl+/ still arrives as `7` (with `m = 4`). ZyEdit moved to
+  the new keys on 2026-12-08, and types nothing held with Ctrl or Alt.
 - **The caret** — confirmed on 2026-10-20 (`hypotheses/cursor/`): `>>|` hides the terminal's
   cursor and nothing shows it (DIS-ZYE-004). Corrected for v0.0.12 (2026-11-23, D-16):
   `>>~ (row, col)` with nothing to print shows the terminal's cursor there. Since 2026-12-07
@@ -253,7 +257,8 @@ zymbol run zyedit.zy               # an empty buffer
 
 ZyEdit behaves like a desktop editor that happens to run in a terminal, not like vi or nano:
 there are no modes, and the shortcuts are the ones a GUI editor uses, as far as a terminal
-lets them through. The **Today** column is what `<<|` delivers on 2026-10-20.
+lets them through. The **Today** column is what ZyEdit does on 2026-12-08, with v0.0.12; every
+❌ of 2026-10-20 was a key `<<|` did not deliver.
 
 | Key | Action | Stage | Today |
 |---|---|---|---|
@@ -261,31 +266,32 @@ lets them through. The **Today** column is what `<<|` delivers on 2026-10-20.
 | `Enter` / `Backspace` / `Tab` | split a line / delete back / insert a tab | 1 | ✅ |
 | `Ctrl+S` | save | 1 | ✅ |
 | `Ctrl+Q` | quit, asking first if there are unsaved changes | 1 | ✅ |
-| `Delete` | delete forward | 1 | ❌ DIS-ZYE-001 |
-| `Home` / `End` | start / end of the line | 1 | ❌ DIS-ZYE-001 |
-| `Page Up` / `Page Down` | one screen up / down | 1 | ❌ DIS-ZYE-001 |
+| `Delete` | delete forward | 1 | ✅ since v0.0.12 (DIS-ZYE-001) |
+| `Home` / `End` | start / end of the line | 1 | ✅ since v0.0.12 (DIS-ZYE-001) |
+| `Ctrl+Home` / `Ctrl+End` | start / end of the text | 1 | ✅ since v0.0.12 |
+| `Page Up` / `Page Down` | one screen up / down | 1 | ✅ since v0.0.12 (DIS-ZYE-001) |
 | `Ctrl+Z` / `Ctrl+Y` | undo / redo | 2 | ✅ |
 | `Ctrl+C` / `Ctrl+X` / `Ctrl+V` | copy / cut / paste (internal clipboard) | 2 | ✅ |
 | `Ctrl+A` | select all | 2 | ✅ |
-| `Shift+arrows` | select | 2 | ❌ DIS-ZYE-002 |
-| `Ctrl+← / →` | move by word | 2 | ❌ DIS-ZYE-002 |
+| `Shift+arrows` | select (Shift on any move) | 2 | ✅ since v0.0.12 (DIS-ZYE-002) |
+| `Ctrl+← / →` | move by word | 2 | ✅ since v0.0.12 (DIS-ZYE-002) |
 | `Ctrl+F` / `Ctrl+G` | find / go to line | 2 | ✅ |
+| `F3` / `Shift+F3` | find next / previous | 2 | ✅ since v0.0.12 |
 | `Ctrl+O` / `Ctrl+N` / `Ctrl+W` | open / new buffer / close buffer | 2 | ✅ |
-| `Ctrl+/` | toggle a line comment | 3 | ❌ DIS-ZYE-003 |
-| `Ctrl+Space` | ask the language server for completions | 4 | ❌ DIS-ZYE-003 |
+| `Ctrl+/` | toggle a line comment | 3 | not built; arrives as `7` with `m = 4` in a terminal (DIS-ZYE-003) |
+| `Ctrl+Space` | ask the language server for completions | 4 | not built; arrives as a space with `m = 4` |
 
 Redo is `Ctrl+Y` and not `Ctrl+Shift+Z`, because a terminal sends the same byte for Ctrl+Shift+Z
 as for Ctrl+Z. That limit, and the shortcuts terminal emulators keep for themselves, are listed
 at the end of [HALLAZGOS.md](HALLAZGOS.md) so that nobody files them as findings.
 
-### The keys that stand in until v0.0.12
+### The keys that stood in until v0.0.12
 
-The `Today` column above says what `<<|` delivered in v0.0.11. Where it delivered nothing,
-ZyEdit uses a Ctrl key of its own, and each of them is a workaround that DIS-ZYE-001/002 removes.
-The language now delivers those keys (v0.0.12), and ZyEdit still uses these:
-`Ctrl+D` delete forward, `Ctrl+U` / `Ctrl+E` start / end of the line, `Ctrl+P` / `Ctrl+L`
-page up / down, and `Ctrl+B` to start and stop selecting (the arrows then extend the
-selection, in place of Shift+arrows).
+Until 2026-12-08, where v0.0.11's `<<|` delivered nothing, ZyEdit used a Ctrl key of its own:
+`Ctrl+D` delete forward, `Ctrl+U` / `Ctrl+E` start / end of the line, `Ctrl+P` / `Ctrl+L` page
+up / down, and `Ctrl+B` to start and stop selecting. They are gone, and those letters are free.
+What is held with Ctrl or Alt never types text, and a key the language names with a glyph
+(`①`–`⑫`, `⇤`) is never typed as one either.
 
 The rest are ordinary Ctrl shortcuts: `Ctrl+Z` / `Ctrl+Y` undo / redo, `Ctrl+C` / `Ctrl+X` /
 `Ctrl+V`, `Ctrl+A`, `Ctrl+F` find and `Ctrl+K` find next, `Ctrl+R` replace (`y`, `n`, `a` for the
@@ -293,8 +299,7 @@ rest, Esc), `Ctrl+S` save and `Ctrl+T` save as, `Ctrl+O` open (an empty name is 
 `Ctrl+N` next buffer, `Ctrl+W` close, `Esc` clear the selection. **`Ctrl+G`** asks for a line
 number or one of the commands `next`, `prev`, `close`, `indent`, `unindent`, `case` (search
 ignores case, in any script: `tx::fold`, GAP-ZYE-010), `numbers` (the line-number margin) and `help`: every
-Ctrl letter is taken, so what is rare lives behind one key. Word movement and backward search
-have no key left; they wait for Ctrl+arrow (DIS-ZYE-002).
+Ctrl letter is taken, so what is rare lives behind one key. `F3` / `Shift+F3` find next / previous.
 
 ## Decisions
 

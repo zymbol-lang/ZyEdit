@@ -41,6 +41,12 @@
 >
 > **2026-12-07, más tarde.** Se corrigen el 009 (D-31: `..` se agrupa más flojo que la
 > aritmética), el 011 y el 014. Queda **uno abierto**, el 005, y el 008 a medias.
+>
+> **2026-12-08.** ZyEdit deja los apaños de los hallazgos ya corregidos: rangos sin paréntesis
+> (009), `tx::fold` (010), `<<| k` con `⤢` (012), `tx::graphemes` (007), el cursor del terminal
+> (004) y las teclas con nombre y modificador (001, 002 y el punto 1 del 003). Cada ficha lo
+> dice en su bloque «Hecho en la aplicación». Sigue el de 005: las comprobaciones de
+> `hypotheses/` y `tests/pty/` son Python.
 > La tabla de abajo es el estado vivo; la frase anterior es la de su fecha.
 >
 > **La evidencia vive en [`hypotheses/`](hypotheses/)**: un programa por pregunta, una
@@ -189,6 +195,14 @@ navegador quedan atados a ese mismo golden por `web/tests/test_keys.mjs`, dentro
 Ctrl+P, Ctrl+L). Cambiarlas por Supr, Inicio, Fin, RePág y AvPág es trabajo de la aplicación,
 no del lenguaje.
 
+**Hecho en la aplicación (2026-12-08):** las cinco teclas provisionales se borraron y sus letras
+quedan libres. Supr (`⌦`), Inicio (`⇱`), Fin (`⇲`), RePág (`⇞`) y AvPág (`⇟`) hacen su trabajo, y
+con Ctrl, Inicio y Fin van al principio y al final del texto. F3 busca la siguiente coincidencia.
+Una tecla con glifo que el editor no usa (`①`–`⑫`, `⇤`) ya no se escribe en el texto ni en las
+preguntas: antes, F1 escribía `①`. `tests/screen/keys` lo recorre todo bajo `--keys` en los dos
+motores de Rust, y los guiones que usaban las provisionales (`edit`, `tabs`, `crlf`, `indent`,
+`select`) dan el mismo golden con las teclas de verdad.
+
 ---
 
 ## DIS-ZYE-002
@@ -233,6 +247,14 @@ navegador quedan atados a ese mismo golden por `web/tests/test_keys.mjs`, dentro
 
 **Lo que queda:** ZyEdit todavía selecciona con Ctrl+B y no salta por palabras. Pasar a
 Shift+flecha y Ctrl+flecha es trabajo de la aplicación.
+
+**Hecho en la aplicación (2026-12-08):** Ctrl+B se borró. Shift con cualquier movimiento (flechas,
+Inicio, Fin, RePág, AvPág) extiende la selección desde donde estaba el cursor, y un movimiento sin
+Shift la quita. Ctrl+←/→ salta por palabras (`b::word_left`, `b::word_right`): una palabra es lo
+que no es espacio ni puntuación, así que vale en cualquier escritura, y la puntuación seguida es
+una parada propia. Shift+F3 busca hacia atrás (`b::find_prev`) desde el principio de la
+selección. `tests/buffer.zy` prueba las tres funciones en los tres motores, también sobre griego,
+y `tests/pty/check.py` selecciona con el Shift+→ que manda xterm (`ESC [1;2C`).
 
 ---
 
@@ -287,6 +309,11 @@ navegador quedan atados a ese mismo golden por `web/tests/test_keys.mjs`, dentro
    vez. Arreglarlo en un terminal pide el protocolo de teclado de kitty
    (`DISAMBIGUATE_ESCAPE_CODES` en crossterm), que sólo entienden algunos terminales. Es una
    decisión del autor y no se ha tomado.
+
+**Hecho en la aplicación (2026-12-08), el punto 1:** ZyEdit lee `<<| k, m` y no escribe nada que
+llegue con Ctrl o Alt; Ctrl+/ ya no escribe un `7`, ni Alt+x una `x` (`tests/screen/keys`). Shift
+no cuenta, porque sobre texto no se informa (D-15) y Shift+Enter debe partir la línea. El punto 2
+sigue como estaba.
 
 ---
 

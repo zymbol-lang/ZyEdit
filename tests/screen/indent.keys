@@ -1,11 +1,10 @@
 # Enter repeats the indent; Tab indents a selection; the unindent command takes it back
 DOWN
-CTRL+E
+END
 ENTER
 z
 SHOW
-CTRL+B
-UP
+SHIFT+UP
 TAB
 SHOW
 CTRL+G

@@ -1,14 +1,13 @@
-# select with Ctrl+B and the arrows, cut, paste elsewhere, undo; select all, copy
-CTRL+B
-RIGHT
-RIGHT
-RIGHT
-RIGHT
+# select with Shift and the arrows, cut, paste elsewhere, undo; select all, copy
+SHIFT+RIGHT
+SHIFT+RIGHT
+SHIFT+RIGHT
+SHIFT+RIGHT
 SHOW
 CTRL+X
 SHOW
 DOWN
-CTRL+E
+END
 CTRL+V
 SHOW
 CTRL+Z

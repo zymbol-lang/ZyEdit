@@ -1,0 +1,275 @@
+1 foo.bar  baz
+2 second line here
+3 third
+4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ f.txt  1:5/4
+[cursor 1,7]
+1 foo.bar  baz
+2 second line here
+3 third
+4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ f.txt SEL  1:10/4
+[cursor 1,12]
+1 foo.bar  baz
+2 second line here
+3 third
+4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ f.txt  1:9/4
+[cursor 1,11]
+1 foo.bar  baz
+2 second line here
+3 third
+4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ f.txt  4:1/4
+[cursor 4,3]
+1 foo.bar  baz
+2 second line here
+3 third
+4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ f.txt  4:1/4
+[cursor 4,3]
+1 foo.bar  baz
+2 second line here
+3 third
+4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ f.txt SEL  2:12/4
+[cursor 2,14]
+1 foo.bar  baz
+2 second line here
+3 third
+4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ f.txt SEL  2:3/4
+[cursor 2,5]
+1 foo.bar  baz
+2 scond line here
+3 third
+4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ f.txt [+]  2:2/4
+[cursor 2,4]
+1 foo.bar  baz
+2 scond line here
+3 third
+4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ f.txt [+]  4:1/4
+[cursor 4,3]
+1 foo.bar  baz
+2 scond line here
+3 third
+4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ f.txt [+] SEL  1:13/4
+[cursor 1,15]
+1 foo.bar  baz
+2 scond line here
+3 third
+4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ f.txt [+] SEL  1:13/4  unsaved changes: Ctrl+Q again to quit
+[cursor 1,15]

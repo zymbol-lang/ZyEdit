@@ -16,7 +16,7 @@
     <# std/term => t
     <# std/text => tx
 
-    #> { decode, not_latin1, eol_of, from_text, to_text, before, after, snap, next_boundary, prev_boundary, cluster_at, view, expand, cell, end_pos, text_range, insert_text, delete_range, order, find_next, matches, indent_of, unindent_amount, clamp, left, right, up, down, home, end }
+    #> { decode, not_latin1, eol_of, from_text, to_text, before, after, snap, next_boundary, prev_boundary, cluster_at, view, expand, cell, end_pos, text_range, insert_text, delete_range, order, find_next, find_prev, matches, indent_of, unindent_amount, clamp, left, right, word_left, word_right, up, down, home, end, text_start, text_end }
 
     // A file's bytes (io::read_bytes) as a text, and the encoding they were in: "utf-8" when
     // they are UTF-8, and otherwise "latin-1", where each byte is already the character of its
@@ -234,6 +234,27 @@
         <~ (#0, row, col)
     }
 
+    // The last match of pat that starts before (row, col), wrapping round to the end of the
+    // text: (found, row, col), as find_next but backwards (Shift+F3).
+    find_prev(lines, row, col, pat, nocase) {
+        n = lines$#
+        ? pat$# == 0 { <~ (#0, row, col) }
+        needle = pat
+        ? nocase { needle = tx::fold(pat) }
+        @ k:0..n {
+            r = (row - 1 - k + 2 * n) % n + 1
+            hay = lines[r]
+            ? nocase { hay = tx::fold(hay) }
+            best = -1
+            @ h:(hay $?? needle) {
+                s = h - 1
+                ? (k > 0 && k < n) || (k == 0 && s < col) || (k == n && s >= col) { best = s }
+            }
+            ? best >= 0 { <~ (#1, r, best) }
+        }
+        <~ (#0, row, col)
+    }
+
     // Start columns of the non-overlapping matches of pat in line, left to right.
     matches(line, pat, nocase) {
         out = []
@@ -290,6 +311,61 @@
         ? row < lines$# { <~ (row + 1, 0) }
         <~ (row, col)
     }
+
+    // What a Char is to word movement: 0 a space, 1 punctuation, 2 part of a word. A word is
+    // whatever is neither, so it is a word in every script: the separators are a GUI editor's.
+    kind_of(ch) {
+        ? ch == ' ' || ch == '\t' || ch == '\r' { <~ 0 }
+        ? "`~!@#$%^&*()-=+[\{]\}\\|;:'\",.<>/?" $? ch { <~ 1 }
+        <~ 2
+    }
+
+    // Ctrl+→: past the word or the run of punctuation the cursor is in, and the spaces after
+    // it; at the end of a line, the start of the next one.
+    word_right(lines, row, col) {
+        line = lines[row]
+        ? col >= line$# { <~ right(lines, row, col) }
+        c = col
+        first = kind_of(line[c + 1])
+        ? first > 0 {
+            @ {
+                ? c >= line$# || kind_of(line[c + 1]) <> first { @! }
+                c = c + 1
+            }
+        }
+        @ {
+            ? c >= line$# || kind_of(line[c + 1]) <> 0 { @! }
+            c = c + 1
+        }
+        s = snap(line, c)
+        ? s < c { c = next_boundary(line, s) }
+        <~ (row, c)
+    }
+
+    // Ctrl+←: back over spaces, then to the start of the word or the run of punctuation
+    // before them; at the start of a line, the end of the previous one.
+    word_left(lines, row, col) {
+        line = lines[row]
+        ? col == 0 { <~ left(lines, row, col) }
+        c = col
+        @ {
+            ? c == 0 || kind_of(line[c]) <> 0 { @! }
+            c = c - 1
+        }
+        ? c > 0 {
+            first = kind_of(line[c])
+            @ {
+                ? c == 0 || kind_of(line[c]) <> first { @! }
+                c = c - 1
+            }
+        }
+        <~ (row, snap(line, c))
+    }
+
+    // Ctrl+Home and Ctrl+End.
+    text_start(lines, row, col) { <~ (1, 0) }
+
+    text_end(lines, row, col) { <~ (lines$#, lines[lines$#]$#) }
 
     clamp(lines, row, col) {
         n = lines[row]$#

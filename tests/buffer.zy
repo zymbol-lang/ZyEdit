@@ -83,6 +83,25 @@ l = b::from_text("The CAT sat\nthe cat", "\n")
 >> b::find_next(l, 1, 0, "cat", #0) " " b::find_next(l, 1, 0, "cat", #1) " " b::find_next(l, 1, 0, "CAT", #1) ¶
 >> b::matches("aAaA", "aa", #1) " " b::matches("aAaA", "aa", #0) " " b::matches("ÀàΣσ", "àσ", #1) ¶
 
+// backwards (Shift+F3): the last match that starts before the cursor, wrapping round
+l = b::from_text("cat dog cat\nno\ncat", "\n")
+>> b::find_prev(l, 1, 8, "cat", #0) " " b::find_prev(l, 1, 0, "cat", #0) " " b::find_prev(l, 3, 0, "cat", #0) " " b::find_prev(l, 2, 1, "CAT", #1) " " b::find_prev(l, 1, 4, "zz", #0) ¶
+
+// by word (Ctrl+arrows): a word, a run of punctuation, then the spaces after it; any script
+l = b::from_text("foo.bar  baz\nπολύ, καλά", "\n")
+(r, c) = (1, 0)
+@ _i:1..7 {
+    (r, c) = b::word_right(l, r, c)
+    >> r ":" c " "
+}
+>> ¶
+@ _i:1..7 {
+    (r, c) = b::word_left(l, r, c)
+    >> r ":" c " "
+}
+>> ¶
+>> b::text_start(l, 2, 3) " " b::text_end(l, 1, 0) ¶
+
 // auto-indent and un-indent amounts
 >> "[" b::indent_of("    x", 9) "][" b::indent_of("\t  x", 2) "][" b::indent_of("  x", 1) "][" b::indent_of("x", 1) "]" ¶
 >> b::unindent_amount("      x") " " b::unindent_amount("  x") " " b::unindent_amount("\tx") " " b::unindent_amount("x") " " b::unindent_amount("") ¶
