@@ -641,6 +641,12 @@ block»*.
 escriben ya sin paréntesis (`@ i:r1 + 1..r2 - 1`, `@ i:1..lines$# - 1`, `@ i:2..n - 1`), y
 `tests/run.sh` sigue en verde en los dos motores.
 
+**Las dos diferencias de redacción, resueltas (2026-12-08):** los cuatro motores dicen *«ranges
+can only be used in for-each loops»*, con su ayuda, en `>> 1..3` y en `? 1 < 2..3 { … }`. En Rust
+lo dice ahora el parser al encontrarse un `..` donde empieza una expresión; en zyjs y zyjsvm, la
+comparación al encontrarlo tras su operando derecho. Lo sujetan
+`zyquality/corpus/errors/parser/range_in_output.zy` y `corpus/errors/semantic/range_compared.zy`.
+
 ---
 
 ## GAP-ZYE-010
