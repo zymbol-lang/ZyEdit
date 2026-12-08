@@ -495,6 +495,13 @@ devanagari. **Queda:** `continues` sigue en `buffer.zy`; cambiarlo por `tx::grap
 la aplicación. Y al medir esos clústeres salió **ZYJS-075**: en el navegador, `t::width` de una
 familia con ZWJ da 6 columnas y no 2 (`ZyDDT/HALLAZGOS/zyjs.md`).
 
+**Hecho en la aplicación (2026-12-07):** `continues` se borró. `snap` y `next_boundary` recorren
+`tx::graphemes(línea)` sumando el largo de cada clúster, y la columna del cursor sigue contando
+`Char`, así que nada más del editor cambia. `tests/buffer.zy` gana el caso que pedía el «después»:
+en `a🇪🇸👍🏽각z` (el `각` escrito con tres jamo) el cursor avanza `1 3 5 8 9`, igual en los tres
+motores, y los casos anteriores dan el mismo golden. ZYJS-075, el ancho de esos clústeres en el
+navegador, está corregido desde el mismo día.
+
 ---
 
 ## GAP-ZYE-008

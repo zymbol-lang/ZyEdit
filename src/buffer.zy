@@ -9,15 +9,14 @@
 //   row   : 1-based line of the cursor
 //   col   : 0-based number of Chars to the left of the cursor (0 .. line length), always
 //           on a cluster boundary
-// A Char is a code point, and the language has no grapheme segmentation (GAP-ZYE-007), so a
-// cluster is approximated here: a Char continues the previous one when it takes no column
-// (a combining mark, a joiner) or when the previous Char is a zero-width joiner.
+// A Char is a code point; a cluster is what tx::graphemes cuts (UAX #29, D-19), so that a
+// combining mark, a joined family, a flag or a skin tone moves and deletes as one.
 
 # buffer {
     <# std/term => t
     <# std/text => tx
 
-    #> { decode, not_latin1, eol_of, from_text, to_text, before, after, continues, snap, next_boundary, prev_boundary, cluster_at, view, expand, cell, end_pos, text_range, insert_text, delete_range, order, find_next, matches, indent_of, unindent_amount, clamp, left, right, up, down, home, end }
+    #> { decode, not_latin1, eol_of, from_text, to_text, before, after, snap, next_boundary, prev_boundary, cluster_at, view, expand, cell, end_pos, text_range, insert_text, delete_range, order, find_next, matches, indent_of, unindent_amount, clamp, left, right, up, down, home, end }
 
     // A file's bytes (io::read_bytes) as a text, and the encoding they were in: "utf-8" when
     // they are UTF-8, and otherwise "latin-1", where each byte is already the character of its
@@ -76,32 +75,25 @@
         <~ line$[col+1..line$#]
     }
 
-    // Does the Char at 1-based position i continue the cluster that holds Char i-1?
-    continues(line, i) {
-        ? i < 2 { <~ #0 }
-        ? #|line[i]| < 32 { <~ #0 }          // a tab or a carriage return is a cluster of its own
-        ? #|line[i - 1]| == 8205 { <~ #1 }
-        <~ t::width(line[i]) == 0
-    }
-
     // The nearest cluster boundary at or to the left of col.
     snap(line, col) {
-        c = col
-        @ {
-            ? c <= 0 || c >= line$# || !continues(line, c + 1) { @! }
-            c = c - 1
+        ? col <= 0 || col >= line$# { <~ col }
+        at = 0
+        @ g:tx::graphemes(line) {
+            ? at + g$# > col { <~ at }
+            at = at + g$#
         }
-        <~ c
+        <~ at
     }
 
-    // The boundary one cluster to the right of col (col itself at the end of the line).
+    // The boundary one cluster to the right of col (the end of the line at most).
     next_boundary(line, col) {
-        c = col + 1
-        @ {
-            ? c >= line$# || !continues(line, c + 1) { @! }
-            c = c + 1
+        at = 0
+        @ g:tx::graphemes(line) {
+            at = at + g$#
+            ? at > col { <~ at }
         }
-        <~ c
+        <~ line$#
     }
 
     // The boundary one cluster to the left of col (col must be > 0).

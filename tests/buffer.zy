@@ -47,7 +47,8 @@ show(l, r, c)
 >> b::to_text(l, "\n") ¶
 >> b::from_text("", "\n") " " b::from_text("a\n", "\n") ¶
 
-// clusters: a combining mark and a zero-width-joined family move as one
+// clusters (UAX #29): a combining mark, a zero-width-joined family, a flag, a skin tone and a
+// Hangul syllable written as three jamo each move as one
 text = "aéb👨‍👩‍👧z"
 l = b::from_text(text, "\n")
 (r, c) = (1, 0)
@@ -64,6 +65,13 @@ l = b::from_text(text, "\n")
 c = b::prev_boundary(l[1], 3)
 b::delete_range(l<~, 1, c, 1, 3)
 show(l, 1, c)
+l = b::from_text("a🇪🇸👍🏽각z", "\n")
+(r, c) = (1, 0)
+@ _i:1..5 {
+    (r, c) = b::right(l, r, c)
+    >> c " "
+}
+>> "| " b::snap(l[1], 2) " " b::snap(l[1], 4) " " b::snap(l[1], 6) " " b::cluster_at(l[1], 1) ¶
 
 // drawing: tabs to multiples of 4, a CRLF's \r not drawn, the caret on each
 l = b::from_text("a\tbc\td\r", "\n")

@@ -13,7 +13,7 @@ A terminal text editor written in [Zymbol](https://zymbol-lang.org).
 >
 > **Not yet:** Delete, Home/End, Page Up/Down and Shift/Ctrl+arrow (provisional Ctrl keys
 > stand in, [below](#the-keys-that-stand-in-until-v0012)), moving by word, searching
-> backwards, and full Unicode clustering (👍🏾, flags: GAP-ZYE-007). A file whose lines all
+> backwards. A file whose lines all
 > end in CRLF is edited without its CRs and saved with them; a file with mixed line endings
 > keeps its CRs inside the lines, so there End and → stop after a `\r`.
 >
@@ -106,7 +106,7 @@ for every item above.
 
 **Written** on 2026-10-26 and 2026-10-27, and every item above has a golden in `tests/`.
 Delete, line start/end and page up/down are provisional Ctrl keys (DIS-ZYE-001); clusters
-are approximated (GAP-ZYE-007); a file that is not valid UTF-8 opened as an empty buffer that
+were approximated (GAP-ZYE-007) until 2026-12-07, when `tx::graphemes` took over; a file that is not valid UTF-8 opened as an empty buffer that
 Ctrl+S refused to write over the original (GAP-ZYE-006) until 2026-12-07, when it began to open
 as Latin-1 and be saved back byte by byte. Not closed: its findings are open.
 
@@ -194,7 +194,7 @@ showed it.
   most of what stage 4 needs.
 
 What was **not** expected came from writing the editor: grapheme clusters (GAP-ZYE-007, corrected for
-v0.0.12 by `tx::graphemes`; the editor still approximates), text
+v0.0.12 by `tx::graphemes`, which the editor now cuts by), text
 to number (GAP-ZYE-008, which the language could do all along), a range with arithmetic on its
 left end (BUG-ZYE-009, corrected for v0.0.12: `..` binds looser than arithmetic), case conversion (GAP-ZYE-010, corrected for v0.0.12 by `std/text`,
 which the editor's search now uses), two costs that only `--count` shows
