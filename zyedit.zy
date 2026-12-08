@@ -163,19 +163,6 @@ help_screen() {
     <<| _k
 }
 
-// Waits for a key, and gives '\0' if the window changes size meanwhile, so that the caller
-// redraws. `<<|` alone would sleep through a resize until the next key (GAP-ZYE-012), so this
-// polls with `<<|?`.
-wait_key(h, w) {
-    @ {
-        <<|? k
-        ? k <> '\0' { <~ k }
-        (nh, nw) = >>?
-        ? nh <> h || nw <> w { <~ '\0' }
-        @~ 40
-    }
-}
-
 // ── prompts ───────────────────────────────────────────────────────────────
 
 // Asks for a line of text on the last row: (accepted, text). Enter accepts, Esc cancels.
@@ -357,9 +344,9 @@ shown = []              // what render drew on each screen row (render explains)
         tag = tag_of(cur, bufs$#, nocase, eol, enc)
         render(lines, row, col, top, hs, ar, ac, name, h::top_group(done) <> saved, note, tag, numbers, shown<~)
         note = ""
-        (H, W) = >>?
-        k = wait_key(H, W)
-        ? k == '\0' { @> }               // the window changed size: draw again
+        <<| k
+        ? k == '⤢' { @> }                // the window changed size: draw again (D-17)
+        (H, _) = >>?                    // Page Up and Page Down move by a screen
 
         ? k == 0d17 {
             ? (h::top_group(done) == saved && !any_dirty(bufs)) || asked { @! }

@@ -594,6 +594,9 @@ es trabajo de la aplicación. Al probarlo salieron dos diferencias de **redacci�
 de este cambio: `>> 1..3` da *«expected expression, found '..'»* en Rust y *«ranges can only be
 used in for-each loops»* en zyjs, y `? 1 < 2..3 { … }` da en zyjs *«expected '{' to start
 block»*.
+**Hecho en la aplicación (2026-12-07):** los tres bucles de `buffer.zy` que los llevaban se
+escriben ya sin paréntesis (`@ i:r1 + 1..r2 - 1`, `@ i:1..lines$# - 1`, `@ i:2..n - 1`), y
+`tests/run.sh` sigue en verde en los dos motores.
 
 ---
 
@@ -623,6 +626,10 @@ eso `ß` no coincide con `ss`. Los cuatro motores dan lo mismo en todos los punt
 `web/tests/test_casemap.mjs` lo comprueba contra el binario de Rust, y
 `zyquality/corpus/stdlib/stdlib_text.zy` lo sujeta con golden. **Queda:** `fold` en `buffer.zy` sigue
 siendo el apaño ASCII; pasarlo a `tx::fold` es trabajo de la aplicación.
+**Hecho en la aplicación (2026-12-07):** `fold` y `has_upper` se borraron de `buffer.zy`;
+`find_next` y `matches` llaman a `tx::fold`, y el comando `case` ya no distingue mayúsculas en
+ningún alfabeto. `tests/buffer.zy` lo comprueba con `matches("ÀàΣσ", "àσ", #1)` → `[1]`, igual en
+los tres motores.
 
 ---
 
@@ -732,6 +739,10 @@ sea `⤢` y que `>>?` conteste el tamaño nuevo, 12x60. La pregunta vive ahora e
 y en `zyquality/corpus/output/redimensionar.zy` bajo `--keys`; los dos motores del navegador
 quedan atados a ese golden por `web/tests/test_keys.mjs`. **Queda:** `wait_key` en
 `zyedit.zy` sigue sondeando con `<<|?`. Volver a `<<| k` es trabajo de la aplicación.
+**Hecho en la aplicación (2026-12-07):** `wait_key` se borró. El bucle principal lee `<<| k` y,
+si `k == '⤢'`, vuelve a dibujar; ya no hay espera activa. `tests/pty/check.py` sigue dando verde en
+los dos motores de Rust, con el redimensionado sin tecla incluido, y un guion de `--keys` agotado
+vuelve a terminar con «ran out» en vez de sondear para siempre.
 
 ---
 

@@ -17,7 +17,7 @@
     <# std/term => t
     <# std/text => tx
 
-    #> { decode, not_latin1, eol_of, from_text, to_text, before, after, continues, snap, next_boundary, prev_boundary, cluster_at, view, expand, cell, end_pos, text_range, insert_text, delete_range, order, fold, find_next, matches, indent_of, unindent_amount, clamp, left, right, up, down, home, end }
+    #> { decode, not_latin1, eol_of, from_text, to_text, before, after, continues, snap, next_boundary, prev_boundary, cluster_at, view, expand, cell, end_pos, text_range, insert_text, delete_range, order, find_next, matches, indent_of, unindent_amount, clamp, left, right, up, down, home, end }
 
     // A file's bytes (io::read_bytes) as a text, and the encoding they were in: "utf-8" when
     // they are UTF-8, and otherwise "latin-1", where each byte is already the character of its
@@ -52,7 +52,7 @@
         ? text$# == 0 { <~ [""] }
         lines = text $/ '\n'
         ? eol == "\r\n" && lines$# >= 2 {
-            @ i:1..(lines$# - 1) { lines[i]$~ before(lines[i], lines[i]$# - 1) }
+            @ i:1..lines$# - 1 { lines[i]$~ before(lines[i], lines[i]$# - 1) }
         }
         <~ lines
     }
@@ -176,7 +176,7 @@
         }
         out = after(lines[r1], c1)
         ? r2 - r1 >= 2 {
-            @ i:(r1 + 1)..(r2 - 1) { out = out $++ '\n' lines[i] }
+            @ i:r1 + 1..r2 - 1 { out = out $++ '\n' lines[i] }
         }
         <~ out $++ '\n' before(lines[r2], c2)
     }
@@ -194,7 +194,7 @@
         }
         lines[row]$~ (before(line, col) $++ parts[1])
         ? n >= 3 {
-            @ i:2..(n - 1) { lines = lines$+[row + i - 1] parts[i] }
+            @ i:2..n - 1 { lines = lines$+[row + i - 1] parts[i] }
         }
         lines = lines$+[row + n - 1] (parts[n] $++ tail)
         <~ (row + n - 1, parts[n]$#)
@@ -219,40 +219,21 @@
         <~ (br, bc, ar, ac)
     }
 
-    // ASCII letters in lower case, everything else untouched, so that positions stay the
-    // same. The language has no case conversion (GAP-ZYE-010), and this is the workaround.
-    fold(text) {
-        ? !has_upper(text) { <~ text }
-        out = ""
-        @ ch:text {
-            n = #|ch|
-            ? n >= 65 && n <= 90 { out = out $++ |n + 32| } _ { out = out $++ ch }
-        }
-        <~ out
-    }
-
-    has_upper(text) {
-        @ ch:text {
-            n = #|ch|
-            ? n >= 65 && n <= 90 { <~ #1 }
-        }
-        <~ #0
-    }
-
     // The first match of pat at or after (row, col), wrapping round to the start of the
-    // text: (found, row, col). A match that starts at the cursor counts. With nocase, ASCII
-    // letters match whatever their case.
+    // text: (found, row, col). A match that starts at the cursor counts. With nocase, letters
+    // match whatever their case: tx::fold is Unicode's simple folding, one Char for one Char,
+    // so a position in the folded text is the same position in the original.
     find_next(lines, row, col, pat, nocase) {
         n = lines$#
         ? pat$# == 0 { <~ (#0, row, col) }
         needle = pat
-        ? nocase { needle = fold(pat) }
+        ? nocase { needle = tx::fold(pat) }
         @ k:0..n {
             r = (row - 1 + k) % n + 1
             from = 0
             ? k == 0 { from = col }
             hay = lines[r]
-            ? nocase { hay = fold(hay) }
+            ? nocase { hay = tx::fold(hay) }
             hits = hay $?? needle
             @ h:hits {
                 ? h - 1 >= from && (k < n || h - 1 < col) { <~ (#1, r, h - 1) }
@@ -268,8 +249,8 @@
         hay = line
         needle = pat
         ? nocase {
-            hay = fold(line)
-            needle = fold(pat)
+            hay = tx::fold(line)
+            needle = tx::fold(pat)
         }
         free = 0
         @ h:(hay $?? needle) {

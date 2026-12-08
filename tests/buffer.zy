@@ -70,10 +70,10 @@ l = b::from_text("a\tbc\td\r", "\n")
 >> b::expand(l[1]) "|" b::expand("ab") "|" b::expand("\t") "|" ¶
 >> b::cell(l[1], 0) " " b::cell(l[1], 1) " " b::cell(l[1], 2) " " b::cell(l[1], 4) " " b::cell(l[1], 5) " " b::cell(l[1], 6) ¶
 
-// case: only with nocase, ASCII only
+// case: only with nocase, and Unicode's simple folding (tx::fold), so À finds à
 l = b::from_text("The CAT sat\nthe cat", "\n")
 >> b::find_next(l, 1, 0, "cat", #0) " " b::find_next(l, 1, 0, "cat", #1) " " b::find_next(l, 1, 0, "CAT", #1) ¶
->> b::matches("aAaA", "aa", #1) " " b::matches("aAaA", "aa", #0) " " b::fold("ÀB1") ¶
+>> b::matches("aAaA", "aa", #1) " " b::matches("aAaA", "aa", #0) " " b::matches("ÀàΣσ", "àσ", #1) ¶
 
 // auto-indent and un-indent amounts
 >> "[" b::indent_of("    x", 9) "][" b::indent_of("\t  x", 2) "][" b::indent_of("  x", 1) "][" b::indent_of("x", 1) "]" ¶
