@@ -1,0 +1,37 @@
+# the named keys: Ctrl+arrows by word, Shift to select and a move without it to drop the
+# selection, Home/End, Ctrl+Home/End, Page Up/Down, F3 / Shift+F3, Delete; and what types
+# nothing: Ctrl+/, Alt+x, F1, F5, Shift+Tab
+CTRL+RIGHT
+CTRL+RIGHT
+SHOW
+CTRL+SHIFT+RIGHT
+SHOW
+LEFT
+SHOW
+END
+HOME
+CTRL+END
+SHOW
+CTRL+/
+ALT+x
+F1
+F5
+BACKTAB
+SHOW
+CTRL+HOME
+CTRL+F
+e
+ENTER
+F3
+SHOW
+SHIFT+F3
+SHOW
+DEL
+SHOW
+PGDN
+SHOW
+PGUP
+SHIFT+END
+SHOW
+CTRL+Q
+CTRL+Q

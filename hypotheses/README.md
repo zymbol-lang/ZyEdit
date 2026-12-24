@@ -34,13 +34,13 @@ that says why the case in `zyquality/` exists.
 
 | Directory | Findings | How | State | Moves to |
 |---|---|---|---|---|
-| [`keys/`](keys/) | DIS-ZYE-001, 002, 003 | pty | HOLDS (2026-10-20) | `zyquality/tui/`, beside `keys_control.zy` |
-| [`cursor/`](cursor/) | DIS-ZYE-004 | pty | HOLDS (2026-10-20) | `zyquality/tui/` |
+| [`keys/`](keys/) | DIS-ZYE-001, 002, 003 | pty | FIXED (2026-11-22; 003 with a remainder, see its entry) | moved: `zyquality/tui/keys_mods.zy` |
+| [`cursor/`](cursor/) | DIS-ZYE-004 | pty | FIXED (2026-11-23) | moved: `zyquality/tui/cursor_show.zy` |
 | [`replaced_tuple/`](replaced_tuple/) | BUG-ZYE-011 | `--count` | HOLDS (2026-10-27) | `zyquality/cost/` |
-| [`resize/`](resize/) | GAP-ZYE-012 | pty | HOLDS (2026-10-27) | `zyquality/tui/` |
+| [`resize/`](resize/) | GAP-ZYE-012 | pty | FIXED (2026-11-23) | moved: `zyquality/tui/resize_key.zy` |
 | [`string_cr/`](string_cr/) | BUG-ZYE-013 | three engines | FIXED (2026-10-30) | `zyquality/corpus/strings/cr_escape_in_text.zy` |
 | [`mid_array/`](mid_array/) | BUG-ZYE-014 | `--count` | HOLDS (2026-10-27) | `zyquality/cost/` |
-| [`frame/`](frame/) | GAP-ZYE-015 | pty | HOLDS (2026-10-27) | `zyquality/tui/` |
+| [`frame/`](frame/) | GAP-ZYE-015 | pty | FIXED (2026-11-22) | `zyquality/tui/frame_newline.zy` |
 
 DIS-ZYE-005 has no directory of its own, because its evidence is the terminal checks
 themselves. They are Python because no Zymbol program can start another program on a

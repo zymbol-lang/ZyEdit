@@ -1,4 +1,5 @@
-# an unreadable file is never overwritten; Save as writes elsewhere
+# a file that cannot be read at all (f.txt is a directory, run.sh) is never written over;
+# Save as writes elsewhere
 SHOW
 x
 CTRL+S

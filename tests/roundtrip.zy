@@ -5,10 +5,14 @@
 
 >< a
 ? a$# < 2 { >> "usage: zymbol run roundtrip.zy IN OUT" ¶ } _ {
-    t = io::read(a[1])
-    ? t$! { >> "READ ERR " t ¶ } _ {
+    raw = io::read_bytes(a[1])
+    ? raw$! { >> "READ ERR " raw ¶ } _ {
+        // as zyedit.zy's load and Ctrl+S: UTF-8, or Latin-1 written back byte by byte
+        (t, enc) = b::decode(raw)
         eol = b::eol_of(t)
-        r = io::write(a[2], b::to_text(b::from_text(t, eol), eol))
+        out = b::to_text(b::from_text(t, eol), eol)
+        r = ##_
+        ? enc == "latin-1" { r = io::write_bytes(a[2], out) } _ { r = io::write(a[2], out) }
         ? r$! { >> "WRITE ERR " r ¶ }
     }
 }

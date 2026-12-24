@@ -30,6 +30,25 @@
 > lenguaje no llega, ZyEdit usa un apaño declarado en la ficha (teclas Ctrl provisionales para
 > 001 y 002, caret dibujado para 004, sondeo para 012…).
 >
+> **Al día (2026-11-23).** Nueve de los quince están corregidos: el 013 (2026-10-30, v0.0.11),
+> el 015 (2026-11-22, v0.0.12, el fotograma), el 001, el 002 y el 003 (2026-11-22, v0.0.12, las
+> teclas: D-13, D-14 y D-15), el 004 (2026-11-23, el cursor: D-16), el 012 (2026-11-23, el
+> redimensionado: D-17), el 010 (2026-11-23, mayúsculas: D-18) y el 007 (2026-11-23, grafemas:
+> D-19). Quedan **cinco abiertos** y el 008 a medias, todos para la v0.0.12.
+> **Al día (2026-12-07).** El 006 se corrigió en dos tiempos: el lenguaje el 2026-11-24 (D-22,
+> los bytes de un fichero) y ZyEdit el 2026-12-07, que abre como Latin-1 lo que no es UTF-8 (D-29,
+> `tx::from_utf8`). Quedan **cuatro abiertos** — 005, 009, 011 y 014 — y el 008 a medias.
+>
+> **2026-12-07, más tarde.** Se corrigen el 009 (D-31: `..` se agrupa más flojo que la
+> aritmética), el 011 y el 014. Queda **uno abierto**, el 005, y el 008 a medias.
+>
+> **2026-12-08.** ZyEdit deja los apaños de los hallazgos ya corregidos: rangos sin paréntesis
+> (009), `tx::fold` (010), `<<| k` con `⤢` (012), `tx::graphemes` (007), el cursor del terminal
+> (004) y las teclas con nombre y modificador (001, 002 y el punto 1 del 003). Cada ficha lo
+> dice en su bloque «Hecho en la aplicación». Sigue el de 005: las comprobaciones de
+> `hypotheses/` y `tests/pty/` son Python.
+> La tabla de abajo es el estado vivo; la frase anterior es la de su fecha.
+>
 > **La evidencia vive en [`hypotheses/`](hypotheses/)**: un programa por pregunta, una
 > comprobación que da un veredicto por hallazgo (`HOLDS` o `FIXED`) y la respuesta guardada en
 > `evidence/<fecha>.txt` con el binario y el commit. Después del arreglo, la misma comprobación
@@ -42,21 +61,21 @@
 
 | ID | Tipo | Módulo | Contexto | Estado |
 |----|------|--------|----------|--------|
-| [DIS-ZYE-001](#dis-zye-001) | DIS | entrada de teclado (los 2 motores con terminal) | Inicio, Fin, RePág, AvPág, Supr, F1–F12 y Shift+Tab llegan **todas como `0d0`**, el mismo valor con el que `<<\|?` dice «no hay tecla» | **abierto** · para v0.0.12 |
-| [DIS-ZYE-002](#dis-zye-002) | DIS | entrada de teclado | un modificador sobre una tecla que no es letra **se pierde**: Shift+→ y Ctrl+→ llegan como → | **abierto** · para v0.0.12 |
-| [DIS-ZYE-003](#dis-zye-003) | DIS | entrada de teclado | tres combinaciones llegan **disfrazadas de una tecla imprimible**: Ctrl+/ como `7`, Ctrl+Espacio como espacio, Alt+x como `x` | **abierto** · para v0.0.12 |
-| [DIS-ZYE-004](#dis-zye-004) | DIS | `>>\|` | dentro de `>>\|` el cursor del terminal está **oculto**, y nada en el lenguaje lo muestra ni lo coloca | **abierto** · para v0.0.12 |
-| [DIS-ZYE-005](#dis-zye-005) | DIS | procesos / el lenguaje | las comprobaciones de las hipótesis **no se pueden escribir en Zymbol**: ningún programa puede arrancar otro en un terminal, mandarle teclas y leer lo que dibuja | **abierto** · para v0.0.12 |
-| [GAP-ZYE-006](#gap-zye-006) | GAP | `std/io` | un fichero que no es UTF-8 válido **no se puede abrir**: `io::read` devuelve `##IO(stream did not contain valid UTF-8)` y no hay lectura de bytes | **abierto** · para v0.0.12 |
-| [GAP-ZYE-007](#gap-zye-007) | GAP | cadenas / `std/term` | el lenguaje no segmenta en **clústeres de grafemas**: un `Char` es un punto de código, y el editor tiene que aproximar el clúster a mano con `t::width(c) == 0` | **abierto** · para v0.0.12 |
-| [GAP-ZYE-008](#gap-zye-008) | GAP | texto → número | ~~no hay forma de leer `"42"` como Int~~ — `#\|texto\|` lo hace; lo que falla es que `###"42"` y `##."42"` no dicen que existe | **retirado como incapacidad** · el error sin guía sigue abierto para v0.0.12 |
-| [BUG-ZYE-009](#bug-zye-009) | BUG | parser | ~~`lines$-[r1 + 1..r2]` y~~ `@ i:r1 + 1..r2 - 1` falla en los dos motores de Rust con *«ranges can only be used in for-each loops»*: el `..` toma por la izquierda sólo el último operando; zyjs lo acepta | **abierto** · para v0.0.12 |
-| [GAP-ZYE-010](#gap-zye-010) | GAP | cadenas | no se encuentra conversión de mayúsculas a minúsculas (ni al revés): buscar sin distinguirlas exige una tabla propia, y sólo ASCII | **abierto** · para v0.0.12 |
-| [BUG-ZYE-011](#bug-zye-011) | BUG | `zymbol-vm` | tras `(a, k) = v[1]` y `v[1]$~ otra`, la VM copia entero el array `a` en la primera edición; el tree-walker no copia nada | **abierto** · para v0.0.12 |
-| [GAP-ZYE-012](#gap-zye-012) | GAP | `<<\|` / terminal | un programa bloqueado en `<<\|` no se entera de que la ventana cambió de tamaño: no sale ningún valor ni señal hasta la tecla siguiente | **abierto** · para v0.0.12 |
+| [DIS-ZYE-001](#dis-zye-001) | DIS | entrada de teclado (los 2 motores con terminal) | Inicio, Fin, RePág, AvPág, Supr, F1–F12 y Shift+Tab llegan **todas como `0d0`**, el mismo valor con el que `<<\|?` dice «no hay tecla» | **corregido** · 2026-11-22, v0.0.12: glifos (D-13) |
+| [DIS-ZYE-002](#dis-zye-002) | DIS | entrada de teclado | un modificador sobre una tecla que no es letra **se pierde**: Shift+→ y Ctrl+→ llegan como → | **corregido** · 2026-11-22, v0.0.12: `<<\| k, m` (D-14) |
+| [DIS-ZYE-003](#dis-zye-003) | DIS | entrada de teclado | tres combinaciones llegan **disfrazadas de una tecla imprimible**: Ctrl+/ como `7`, Ctrl+Espacio como espacio, Alt+x como `x` | **corregido** · 2026-11-22, v0.0.12: `<<\| k, m` (D-14); el resto (Ctrl+/ es `7` en un terminal) lo impone el terminal (D-33, 2026-12-08) |
+| [DIS-ZYE-004](#dis-zye-004) | DIS | `>>\|` | ~~dentro de `>>\|` el cursor del terminal está **oculto**, y nada en el lenguaje lo muestra ni lo coloca~~ | **corregido** · 2026-11-23, v0.0.12 (D-16) |
+| [DIS-ZYE-005](#dis-zye-005) | DIS | procesos / el lenguaje | las comprobaciones de las hipótesis **no se pueden escribir en Zymbol**: ningún programa puede arrancar otro en un terminal, mandarle teclas y leer lo que dibuja | **decidido** · 2026-12-08 (D-32): `std/proc`, según `zymbol-design/PROCESSES.md`; se construye en v0.0.13 |
+| [GAP-ZYE-006](#gap-zye-006) | GAP | `std/io` | ~~un fichero que no es UTF-8 válido **no se puede abrir**: `io::read` devuelve `##IO(stream did not contain valid UTF-8)` y no hay lectura de bytes~~ | **corregido** · 2026-11-24, v0.0.12 (D-22); el resto, en ZyEdit, el 2026-12-07 (D-29) |
+| [GAP-ZYE-007](#gap-zye-007) | GAP | cadenas / `std/term` | ~~el lenguaje no segmenta en **clústeres de grafemas**: un `Char` es un punto de código, y el editor tiene que aproximar el clúster a mano con `t::width(c) == 0`~~ | **corregido** · 2026-11-23, v0.0.12 (D-19) |
+| [GAP-ZYE-008](#gap-zye-008) | GAP | texto → número | ~~no hay forma de leer `"42"` como Int~~ — `#\|texto\|` lo hace; lo que falla es que `###"42"` y `##."42"` no dicen que existe | **retirado como incapacidad** · el error sin guía, **corregido** el 2026-12-08, v0.0.12 (D-34) |
+| [BUG-ZYE-009](#bug-zye-009) | BUG | parser | ~~`lines$-[r1 + 1..r2]` y `@ i:r1 + 1..r2 - 1` falla en los dos motores de Rust con *«ranges can only be used in for-each loops»*: el `..` toma por la izquierda sólo el último operando; zyjs lo acepta~~ | **corregido** · 2026-12-07, v0.0.12 (D-31) |
+| [GAP-ZYE-010](#gap-zye-010) | GAP | cadenas | ~~no se encuentra conversión de mayúsculas a minúsculas (ni al revés): buscar sin distinguirlas exige una tabla propia, y sólo ASCII~~ | **corregido** · 2026-11-23, v0.0.12 (D-18) |
+| [BUG-ZYE-011](#bug-zye-011) | BUG | `zymbol-vm` | ~~tras `(a, k) = v[1]` y `v[1]$~ otra`, la VM copia entero el array `a` en la primera edición; el tree-walker no copia nada~~ | **corregido** · 2026-12-07, v0.0.12; destapó una divergencia de salida, corregida con él |
+| [GAP-ZYE-012](#gap-zye-012) | GAP | `<<\|` / terminal | ~~un programa bloqueado en `<<\|` no se entera de que la ventana cambió de tamaño: no sale ningún valor ni señal hasta la tecla siguiente~~ | **corregido** · 2026-11-23, v0.0.12 (D-17) |
 | [BUG-ZYE-013](#bug-zye-013) | BUG | `zyjs` (lexer) | dentro de una cadena, `"\r"` se lee como la letra `r`; los dos motores de Rust, y el propio zyjs en un literal de carácter `'\r'`, dan el retorno de carro | **corregido** · 2026-10-30, v0.0.11 |
-| [BUG-ZYE-014](#bug-zye-014) | BUG | colecciones (los 2 motores de Rust) | insertar en una posición (`a$+[i] v`) y quitar un rango (`a$-[i..j]`) **cuestan el array entero** aunque tenga un solo dueño: el tree-walker copia sus n valores y la VM reserva n huecos; `a$-[i]` y `a[i]$~ v` cuestan uno | **abierto** · para v0.0.12 |
-| [GAP-ZYE-015](#gap-zye-015) | GAP | `>>\|` / salida | no hay **fotograma**: cada `>>~` llega al terminal por separado y ningún programa puede enseñar una pantalla entera de una vez, así que un repintado se ve mientras se dibuja (desde el 2026-10-27, una escritura por `>>~` y no cuatro) | **abierto** · la 2 para v0.0.12 |
+| [BUG-ZYE-014](#bug-zye-014) | BUG | colecciones (los 2 motores de Rust) | ~~insertar en una posición (`a$+[i] v`) y quitar un rango (`a$-[i..j]`) **cuestan el array entero** aunque tenga un solo dueño: el tree-walker copia sus n valores y la VM reserva n huecos; `a$-[i]` y `a[i]$~ v` cuestan uno~~ | **corregido** · 2026-12-07, v0.0.12, en los cuatro motores |
+| [GAP-ZYE-015](#gap-zye-015) | GAP | `>>\|` / salida | no hay **fotograma**: cada `>>~` llega al terminal por separado y ningún programa puede enseñar una pantalla entera de una vez, así que un repintado se ve mientras se dibuja (desde el 2026-10-27, una escritura por `>>~` y no cuatro) | **corregido** · 2026-11-22, v0.0.12: la 2 (D-09) |
 
 ---
 
@@ -157,6 +176,33 @@ that stand in until v0.0.12»).
 `0d0`. Cómo se escribe ese valor lo decide el autor. Las flechas ya llegan como glifos
 (`↑ ↓ ← →`), y ese es el precedente más cercano dentro del propio lenguaje.
 
+**CORREGIDO (2026-11-22, v0.0.12): glifos, como las flechas (D-13).** En los cuatro motores y en
+`--keys`: Inicio `⇱`, Fin `⇲`, RePág `⇞`, AvPág `⇟`, Supr `⌦`, Shift+Tab `⇤` (con `m = 1`),
+F1–F12 `①`–`⑫`. El guion de `--keys` gana `HOME`, `END`, `PGUP`, `PGDN`, `DEL`, `BACKTAB` y
+`F1`…`F12`. La regla vive una sola vez para Rust, en `zymbol_common::keys`, y la usan el
+tree-walker, la VM y el guion. Antes, `map_key_code` estaba copiado en los dos motores. Para el
+navegador, la regla gemela está en `web/src/zymbol/keys.js`. Una tecla sin nombre en el
+lenguaje (Insert, una tecla multimedia) sigue llegando como `'\0'`.
+
+**Su «después»:** `hypotheses/keys/check.py` da `FIXED` en los tres, con los dos motores de
+Rust de acuerdo (`evidence/2026-11-22.txt`). Desde esa fecha el programa lee `<<| t, m` y cada
+tecla se juzga por el par (código, m). Antes no había forma de leer el modificador, y D-14 es
+la que la dio. La pregunta vive ahora también en `zyquality/tui/keys_mods.zy`, con golden, y el
+guion de `--keys` en `zyquality/corpus/output/teclas_modificadores.zy`. Los dos motores del
+navegador quedan atados a ese mismo golden por `web/tests/test_keys.mjs`, dentro de la puerta.
+
+**Lo que queda:** ZyEdit todavía usa sus teclas Ctrl provisionales (Ctrl+D, Ctrl+U, Ctrl+E,
+Ctrl+P, Ctrl+L). Cambiarlas por Supr, Inicio, Fin, RePág y AvPág es trabajo de la aplicación,
+no del lenguaje.
+
+**Hecho en la aplicación (2026-12-08):** las cinco teclas provisionales se borraron y sus letras
+quedan libres. Supr (`⌦`), Inicio (`⇱`), Fin (`⇲`), RePág (`⇞`) y AvPág (`⇟`) hacen su trabajo, y
+con Ctrl, Inicio y Fin van al principio y al final del texto. F3 busca la siguiente coincidencia.
+Una tecla con glifo que el editor no usa (`①`–`⑫`, `⇤`) ya no se escribe en el texto ni en las
+preguntas: antes, F1 escribía `①`. `tests/screen/keys` lo recorre todo bajo `--keys` en los dos
+motores de Rust, y los guiones que usaban las provisionales (`edit`, `tabs`, `crlf`, `indent`,
+`select`) dan el mismo golden con las teclas de verdad.
+
 ---
 
 ## DIS-ZYE-002
@@ -183,6 +229,32 @@ cursor por palabras y buscar hacia atrás no tienen tecla, y esperan a Ctrl+flec
 eso: las flechas son cuatro, los modificadores tres, y sus combinaciones no caben en una tabla
 de glifos razonable. La forma de la respuesta, incluido si `<<|` debe devolver algo más que un
 carácter, es una decisión de diseño del autor.
+
+**CORREGIDO (2026-11-22, v0.0.12): una segunda variable, `<<| k, m` (D-14).** También `<<|? k, m`.
+`m` es un Int: Shift = 1, Alt = 2, Ctrl = 4, sumados. Shift+→ llega como `→` con `m = 1`, y Ctrl+→
+como `→` con `m = 4`. `<<| k` no cambia. Shift no se informa sobre texto (D-15): una `'A'` llega con
+`m = 0`, con Bloq Mayús o sin él, porque el carácter ya lo dice, y Ctrl+Alt sobre un carácter
+imprimible es AltGr, también con `m = 0`. La VM lo ejecuta con una instrucción nueva,
+`ReadKeyMods`, puesta delante de `Halt` para no renumerar ninguna otra. El guion de `--keys`
+gana los prefijos `SHIFT+`, `ALT+` y `CTRL+`, en cualquier orden y sobre cualquier tecla.
+
+**Su «después»:** `hypotheses/keys/check.py` da `FIXED` en los tres, con los dos motores de
+Rust de acuerdo (`evidence/2026-11-22.txt`). Desde esa fecha el programa lee `<<| t, m` y cada
+tecla se juzga por el par (código, m). Antes no había forma de leer el modificador, y D-14 es
+la que la dio. La pregunta vive ahora también en `zyquality/tui/keys_mods.zy`, con golden, y el
+guion de `--keys` en `zyquality/corpus/output/teclas_modificadores.zy`. Los dos motores del
+navegador quedan atados a ese mismo golden por `web/tests/test_keys.mjs`, dentro de la puerta.
+
+**Lo que queda:** ZyEdit todavía selecciona con Ctrl+B y no salta por palabras. Pasar a
+Shift+flecha y Ctrl+flecha es trabajo de la aplicación.
+
+**Hecho en la aplicación (2026-12-08):** Ctrl+B se borró. Shift con cualquier movimiento (flechas,
+Inicio, Fin, RePág, AvPág) extiende la selección desde donde estaba el cursor, y un movimiento sin
+Shift la quita. Ctrl+←/→ salta por palabras (`b::word_left`, `b::word_right`): una palabra es lo
+que no es espacio ni puntuación, así que vale en cualquier escritura, y la puntuación seguida es
+una parada propia. Shift+F3 busca hacia atrás (`b::find_prev`) desde el principio de la
+selección. `tests/buffer.zy` prueba las tres funciones en los tres motores, también sobre griego,
+y `tests/pty/check.py` selecciona con el Shift+→ que manda xterm (`ESC [1;2C`).
 
 ---
 
@@ -212,6 +284,45 @@ manda Ctrl+7 en muchos terminales. Que llegue como un `7` imprimible sí es de Z
 **Lo esperable**, como mínimo, es que una combinación con modificador no llegue nunca como un
 carácter imprimible que el programa vaya a insertar. Lo más probable es que el arreglo sea el
 mismo que el de DIS-ZYE-002.
+
+**CORREGIDO CON RESTO (2026-11-22, v0.0.12): el mismo arreglo que DIS-ZYE-002 (D-14).** Con
+`<<| k, m`, las tres llegan con su modificador: Ctrl+/ como `7` con `m = 4`, Ctrl+Espacio como
+espacio con `m = 4` y Alt+x como `x` con `m = 2`. Un programa que pregunta por `m` ya no las
+confunde con texto.
+
+**Su «después»:** `hypotheses/keys/check.py` da `FIXED` en los tres, con los dos motores de
+Rust de acuerdo (`evidence/2026-11-22.txt`). Desde esa fecha el programa lee `<<| t, m` y cada
+tecla se juzga por el par (código, m). Antes no había forma de leer el modificador, y D-14 es
+la que la dio. La pregunta vive ahora también en `zyquality/tui/keys_mods.zy`, con golden, y el
+guion de `--keys` en `zyquality/corpus/output/teclas_modificadores.zy`. Los dos motores del
+navegador quedan atados a ese mismo golden por `web/tests/test_keys.mjs`, dentro de la puerta.
+
+**Lo que queda**, y por eso es «con resto»:
+
+1. **Con `<<| k` a secas siguen llegando como `7`, espacio y `x`.** D-14 lo decidió así:
+   `<<| k` no cambia. Un editor que inserta todo carácter imprimible tiene que leer `m` y
+   descartar lo que lleve Ctrl o Alt.
+2. **Ctrl+/ es `7` en un terminal y `/` en el navegador**, en los dos casos con `m = 4`. El byte
+   `1f` lo mandan igual Ctrl+/, Ctrl+_ y Ctrl+7, y crossterm lo lee como Ctrl+7. El navegador sí
+   sabe qué tecla se pulsó. Lo mismo pasa con `1c`–`1e` (Ctrl+\\, Ctrl+], Ctrl+^, que llegan como
+   `4`, `5` y `6`). La puerta no lo ve, porque ningún caso del corpus pasa por los dos lados a la
+   vez. Arreglarlo en un terminal pide el protocolo de teclado de kitty
+   (`DISAMBIGUATE_ESCAPE_CODES` en crossterm), que sólo entienden algunos terminales. Es una
+   decisión del autor y no se ha tomado.
+
+**Hecho en la aplicación (2026-12-08), el punto 1:** ZyEdit lee `<<| k, m` y no escribe nada que
+llegue con Ctrl o Alt; Ctrl+/ ya no escribe un `7`, ni Alt+x una `x` (`tests/screen/keys`). Shift
+no cuenta, porque sobre texto no se informa (D-15) y Shift+Enter debe partir la línea. El punto 2
+sigue como estaba.
+
+**El punto 2, cerrado sin cambiar nada (2026-12-08, D-33).** El autor decidió no pedir al
+terminal el protocolo de teclado de kitty en la v0.0.12. Con `m` ningún programa confunde ya la
+combinación con texto; lo que falta es poder usar Ctrl+/ como atajo, y eso no se consigue en
+todos los terminales: el protocolo lo entienden sólo algunos emuladores, pide una consulta al
+arrancar que en un pty puede quedarse sin respuesta, y hay que deshacerlo al salir también
+después de un fallo. El byte `1f` es del terminal, como el de Ctrl+I y Tab, así que el resto
+pasa a [Lo que impone el terminal](#lo-que-impone-el-terminal-y-no-es-un-hallazgo). Pedir el
+protocolo cuando el terminal lo anuncie queda como alternativa para la v0.0.13.
 
 ---
 
@@ -244,6 +355,34 @@ invertidos el clúster que hay bajo el cursor, o un espacio al final de la líne
 `tests/pty/check.py` comprueba en un terminal de verdad que se dibuja así.
 
 **Lo esperable** sería poder decir, dentro de `>>|`, «muestra el cursor aquí».
+
+**CORREGIDO (2026-11-23, v0.0.12): `>>~ (fila, col)` sin nada que imprimir (D-16).** Muestra el
+cursor del terminal en ese sitio, y `>>~ (0, 0)` lo oculta. `>>|` sigue empezando con él oculto,
+que es lo que quiere un juego. El cursor se queda donde se puso hasta que el programa lo mueve u
+oculta: cada fotograma termina con él devuelto a ese sitio aunque se haya dibujado en otro, y
+`>>!` no lo oculta. Es el cursor del propio terminal, así que parpadea, tiene la forma que el
+usuario eligió y un lector de pantalla lo sigue. Sólo acepta una posición (`>>~ (1, 6, 1)` es
+error de sintaxis), una posición fuera de la numeración es `##Range`, y fuera de `>>|` es error.
+En los cuatro motores; la VM lo ejecuta con una instrucción nueva, `ShowCursor`, y el playground
+pinta un bloque que parpadea sobre la celda. En `--keys`, un fotograma con el cursor visible
+termina con una línea `[cursor f,c]`.
+
+**Su «después»:** `hypotheses/cursor/check.py` da `FIXED`, con los dos motores de Rust de
+acuerdo (`evidence/2026-11-23.txt`). Desde esa fecha `cursor.zy` escribe `>>~ (1, 6)` donde
+estaba el comentario, y la comprobación exige además que el último movimiento antes de mostrar
+el cursor lleve a la fila 1, columna 6. La pregunta vive ahora en `zyquality/tui/cursor_show.zy`,
+con golden de los bytes, y en `zyquality/corpus/output/cursor_pantalla.zy` bajo `--keys`. Los
+dos motores del navegador quedan atados a ese golden por `web/tests/test_keys.mjs`. ZyEdit
+todavía pinta su propio caret: pasarse al cursor del terminal es trabajo de la aplicación.
+
+**Hecho en la aplicación (2026-12-07):** el caret es el cursor del terminal. `render` termina con
+`>>~ (fila, col)` sobre la celda del cursor y ya no pinta nada invertido para él; la selección sí
+sigue invertida. Las preguntas de la última fila ponen el cursor tras su texto, y la pantalla de
+ayuda lo oculta con `>>~ (0, 0)`. Moverse por una línea ya no redibuja ninguna fila de texto,
+sólo la barra de estado. `tests/pty/check.py` lo comprueba en un terminal de verdad en los dos
+motores de Rust (el cursor visible y sobre el carácter que toca, antes y después de moverse, y
+nada invertido para el caret), y los goldens de `--keys` ganan su línea `[cursor f,c]` en cada
+fotograma.
 
 ---
 
@@ -298,9 +437,54 @@ en absoluto lo decide el autor, y un símbolo nuevo pasaría primero por
 **Su «después»** es uno de los dos `check.py` reescrito en Zymbol, con el mismo veredicto que el
 de Python.
 
+
+**2026-12-07: el diseño, sin decidir.** `zymbol-design/PROCESSES.md` plantea las siete preguntas
+que el autor tiene que contestar (P-1 a P-7), con opciones, ejemplos y una recomendación:
+- un módulo `std/proc`;
+- un proceso nombrado por el programa, como `std/db` nombra una conexión;
+- una lectura con plazo que contesta `""` cuando no llegó nada;
+- bytes;
+- el efecto `shell`;
+- primero tuberías y después el terminal;
+- todo termina con el programa.
+
+Se plantea decidirlo en v0.0.12 y construirlo en v0.0.13 (D-04). ~~**Sigue abierto.**~~
+
+**DECIDIDO (2026-12-08, D-32).** El autor eligió la opción A en las siete preguntas y en una
+octava añadida ese mismo día. La P-8 decide adónde va lo que el proceso hijo escribe en su
+salida de errores, y la respuesta es un tercer flujo que se lee con `p::read_err`. Las
+alternativas fallaban: heredada, pinta sobre la pantalla de `>>|`; mezclada con la salida,
+rompe las respuestas de `zymbol lsp`; y si nadie la lee, el hijo se para cuando se llena la
+tubería. `PROCESSES.md` recoge además que escribir nunca espera: un hilo del anfitrión le pasa
+los datos al hijo, y el lenguaje sigue sin hilos. **Se construye en la v0.0.13**; hasta entonces
+el hallazgo sigue sin su «después», que es el mismo de arriba.
+
 ---
 
 ## GAP-ZYE-006
+
+**CORREGIDO (2026-12-07): ZyEdit abre como Latin-1 lo que no es UTF-8.** El autor eligió el
+2026-12-07, entre abrirlo como Latin-1, abrirlo sólo para leer o dejarlo como estaba, la primera:
+`load` lee con `io::read_bytes` y prueba `tx::from_utf8` (D-29, del mismo día); si los bytes no son
+UTF-8, son ya el texto Latin-1, porque cada byte es el carácter de su código (`b::decode`). La barra
+dice `latin-1`; Ctrl+S escribe con `io::write_bytes` los bytes como estaban y se niega, diciendo
+cuál, si hay un carácter mayor que `0xFF` (`b::not_latin1`); Guardar como escribe UTF-8. Sólo un
+fichero que no se puede leer en absoluto (un directorio) sigue sin escribirse encima. Lo sujetan
+`tests/screen/latin1` (comprueba los bytes de los dos ficheros guardados), `tests/screen/locked`
+(ahora sobre un directorio) y los viajes de ida y vuelta `latin1` (con CRLF) y `broken` (UTF-8
+cortado a la mitad de un carácter), en los dos motores.
+
+~~**CORREGIDO CON RESTO (2026-11-24, v0.0.12): un byte es un `Char` de `0x00` a `0xFF` (D-22).** Al estilo
+de ZyBF, que resolvió así su cinta (GAP-BF-001, GLB-109): el lenguaje ya escribía un byte como el carácter
+de su código (`0x01`, `##'n`, `##!c`), así que no hace falta un tipo nuevo. `io::read_bytes(ruta)` da un
+String con un carácter por byte y `io::write_bytes(ruta, bytes)` escribe cada uno de vuelta como ese byte:
+el viaje de vuelta devuelve el fichero como era. Un carácter mayor que `0xFF` es `##Range` y el fichero no
+se toca. `io::read` sigue fallando cerrado, como pedía este hallazgo. Los cuatro motores dan lo mismo,
+también el sistema de ficheros por ejecución del playground: `zyquality/corpus/stdlib/stdlib_io_bytes.zy`
+(los 256 bytes de ida y vuelta, `bad \xff\xfe utf8`, la `é` como `C3 A9`) y
+`corpus/errors/runtime/io_bytes_not_a_byte.zy`. **Queda:** ZyEdit todavía no lo usa: sigue marcando ese
+fichero como no guardable. Abrirlo con `io::read_bytes` y decidir cómo se muestran los bytes que no son
+UTF-8 es trabajo de la aplicación.~~
 
 **Un fichero que no es UTF-8 válido no se puede abrir, ni leer como bytes.**
 
@@ -353,6 +537,25 @@ función de `std/term` o una variante de `$#` y de `$[..]`). Lo decide el autor;
 **Su «después»:** `continues` desaparece de `buffer.zy`, y los mismos casos de `tests/buffer.zy`
 más uno de banderas y otro de tono de piel dan el mismo golden.
 
+**CORREGIDO (2026-11-23, v0.0.12): `tx::graphemes(s)` en `std/text` (D-19).** Corta un texto en sus
+clústeres de grafemas extendidos (UAX #29) y los da como un Array de Strings, uno en cada elemento:
+contar es `$#` del array, el clúster i es `[i]`, y mover o borrar es operar sobre sus elementos. El
+`Char` sigue siendo un punto de código. Los motores Rust cortan con `unicode-segmentation` (Unicode
+17), el mismo crate con el que mide `std/term`; los del navegador, con tablas generadas de esa misma
+versión, que pasan los 766 casos de `GraphemeBreakTest.txt`, y `web/tests/test_graphemes.mjs` los
+compara con el binario Rust en 4 000 textos. La pregunta vive en
+`zyquality/corpus/stdlib/stdlib_text_graphemes.zy`, con banderas, tono de piel, jamo y un conjunto
+devanagari. **Queda:** `continues` sigue en `buffer.zy`; cambiarlo por `tx::graphemes` es trabajo de
+la aplicación. Y al medir esos clústeres salió **ZYJS-075**: en el navegador, `t::width` de una
+familia con ZWJ da 6 columnas y no 2 (`ZyDDT/HALLAZGOS/zyjs.md`).
+
+**Hecho en la aplicación (2026-12-07):** `continues` se borró. `snap` y `next_boundary` recorren
+`tx::graphemes(línea)` sumando el largo de cada clúster, y la columna del cursor sigue contando
+`Char`, así que nada más del editor cambia. `tests/buffer.zy` gana el caso que pedía el «después»:
+en `a🇪🇸👍🏽각z` (el `각` escrito con tres jamo) el cursor avanza `1 3 5 8 9`, igual en los tres
+motores, y los casos anteriores dan el mismo golden. ZYJS-075, el ancho de esos clústeres en el
+navegador, está corregido desde el mismo día.
+
 ---
 
 ## GAP-ZYE-008
@@ -402,6 +605,28 @@ de menos a más, a elegir por el autor:
 **Su «después»:** la sonda de arriba da un error con la línea de ayuda, y un caso en `zyquality/`
 (o una celda de ZyDDT sobre mensajes) la sujeta.
 
+**CORREGIDO (2026-12-08, v0.0.12, D-34): las opciones 1 y 2, sin cambiar el lenguaje.** En los
+cuatro motores, `###`, `##.` y `##!` sobre un String, y `+` entre un texto y un número, añaden la
+ayuda en la línea siguiente; entre dos textos `+` sólo habla de yuxtaponer, porque no puede haber
+querido otra cosa. Y `zymbol check` (el de Rust y el del navegador) rechaza el cast antes de
+ejecutar cuando sabe que el operando es un String, igual que rechaza `##!` sobre un Char desde la
+D-25:
+
+```
+x = ###"42"
+error: '###' requires a numeric value, got String
+  = help: to read a text as a number, write #|text|
+
+"12" + 1     // en ejecución
+Runtime error: + is arithmetic only — use juxtaposition to concatenate strings: "a" b "c"
+help: to read a text as a number, write #|text|
+```
+
+**Su «después»:** la sonda de arriba da el error con la línea de ayuda en los cuatro motores, y
+lo sujetan `zyquality/corpus/errors/runtime/cast_on_text_caught.zy` (los tres casts y `+`,
+atrapados, con un texto que los analizadores no conocen) y `corpus/errors/semantic/cast_on_text.zy`
+(el rechazo estático).
+
 ---
 
 ## BUG-ZYE-009
@@ -438,6 +663,30 @@ los tres.
 zyjs, o los tres la rechazan con un mensaje que diga que hay que parentizar los extremos. Lo
 decide el autor; las dos salidas cierran la divergencia.
 
+
+**CORREGIDO (2026-12-07, v0.0.12): D-31.** El autor eligió aceptar la forma: `..` se agrupa más
+flojo que `+ - * / ^` y más fuerte que la comparación, y cada extremo y el paso son una suma,
+como ya los leían zyjs y `$-[r1 + 1..r2]`. El cambio está en el parser de Rust (`parse_range`,
+ahora entre la comparación y la suma) y en las dos copias de la gramática (`zymbol-lang.ebnf`,
+`IMPLEMENTATION.md`). El programa de arriba da `2 3` en los cuatro motores. Lo sujetan
+`zyquality/corpus/loops/17_range_arithmetic_ends.zy`, con golden, y dos celdas de ZyDDT en
+`runtime-loops-ranges`: `range-ends-are-additions` contra Python y
+`range-with-arithmetic-ends-still-not-a-value`, porque un rango sigue siendo sólo iterable.
+**Queda:** ZyEdit sigue escribiendo los extremos entre paréntesis donde los necesitaba; quitarlos
+es trabajo de la aplicación. Al probarlo salieron dos diferencias de **redacción** que no vienen
+de este cambio: `>> 1..3` da *«expected expression, found '..'»* en Rust y *«ranges can only be
+used in for-each loops»* en zyjs, y `? 1 < 2..3 { … }` da en zyjs *«expected '{' to start
+block»*.
+**Hecho en la aplicación (2026-12-07):** los tres bucles de `buffer.zy` que los llevaban se
+escriben ya sin paréntesis (`@ i:r1 + 1..r2 - 1`, `@ i:1..lines$# - 1`, `@ i:2..n - 1`), y
+`tests/run.sh` sigue en verde en los dos motores.
+
+**Las dos diferencias de redacción, resueltas (2026-12-08):** los cuatro motores dicen *«ranges
+can only be used in for-each loops»*, con su ayuda, en `>> 1..3` y en `? 1 < 2..3 { … }`. En Rust
+lo dice ahora el parser al encontrarse un `..` donde empieza una expresión; en zyjs y zyjsvm, la
+comparación al encontrarlo tras su operando derecho. Lo sujetan
+`zyquality/corpus/errors/parser/range_in_output.zy` y `corpus/errors/semantic/range_compared.zy`.
+
 ---
 
 ## GAP-ZYE-010
@@ -457,6 +706,19 @@ en el texto original.
 
 **Lo esperable:** una función de `std/` o un operador que convierta caso, con la regla de Unicode,
 y una versión que pliegue para comparar. Lo decide el autor.
+
+**CORREGIDO (2026-11-23, v0.0.12): un módulo nuevo, `std/text` (D-18).** `upper` y `lower` son las
+correspondencias completas de Unicode, sin idioma (`ß` → `SS`, sigma final), y `fold` es el plegado
+simple, punto a punto: **conserva la longitud**, como el apaño, así que una posición encontrada en el
+texto plegado sirve en el original. Es la variante que este hallazgo necesitaba para resaltar, y por
+eso `ß` no coincide con `ss`. Los cuatro motores dan lo mismo en todos los puntos de código:
+`web/tests/test_casemap.mjs` lo comprueba contra el binario de Rust, y
+`zyquality/corpus/stdlib/stdlib_text.zy` lo sujeta con golden. **Queda:** `fold` en `buffer.zy` sigue
+siendo el apaño ASCII; pasarlo a `tx::fold` es trabajo de la aplicación.
+**Hecho en la aplicación (2026-12-07):** `fold` y `has_upper` se borraron de `buffer.zy`;
+`find_next` y `matches` llaman a `tx::fold`, y el comando `case` ya no distingue mayúsculas en
+ningún alfabeto. `tests/buffer.zy` lo comprueba con `matches("ÀàΣσ", "àσ", #1)` → `[1]`, igual en
+los tres motores.
 
 ---
 
@@ -488,6 +750,46 @@ rodea con arrays paralelos porque taparía la prueba.
 **Su «después»:** `hypotheses/replaced_tuple/check.sh` da `FIXED` (`probe.zy` y
 `through_function.zy` en 0, con los dos controles en 0), y un caso de `zyquality/cost/` lo sujeta.
 
+
+**CORREGIDO (2026-12-07, v0.0.12).** Eran **dos** segundos dueños, y ninguno era el hueco
+reemplazado:
+
+1. **Un literal construido en un temporal.** `[(big, 1), …]` construye la tupla en un registro
+   temporal y mete en el array otra referencia a ella; el temporal la seguía guardando, y con
+   ella el array de dentro, hasta que otra sentencia reutilizaba el registro. Con el array de
+   arrays el registro se reutilizó antes por casualidad, y por eso el control daba 0.
+   `ZYMBOL_POISON_TEMPS=1`, que pisa los temporales al acabar la sentencia, hacía desaparecer la
+   copia: así se encontró. Ahora el compilador vacía al acabar la sentencia el temporal en que
+   escribió `NewArray`, `MakeTuple` o `MakeNamedTuple`, como ya hacía con el resultado de una
+   llamada (ZYVM-022).
+2. **La ranura de una variable del fichero.** En `through_function.zy`, `bufs` tenía, además de
+   su registro, una ranura global, porque el cuerpo de `take` *menciona* `bufs`, aunque ese
+   `bufs` es su propio parámetro. La escritura que vuelve por `<~` llegaba al registro y no a la
+   ranura: la ranura seguía con el array viejo, éste con la tupla vieja y ésta con las 1 000
+   líneas. Ahora un parámetro que tapa la variable ya no le da ranura, y una escritura por `<~`
+   llega también a la ranura, cuando la hay.
+
+La segunda era además **una divergencia de salida**, que la puerta no veía: una función que
+llama a la lambda guardada en una variable del fichero llamaba a la de antes de `swap(f<~)`.
+
+```zymbol
+f = (x) -> x + 1
+swap(g<~) {
+    g = (x) -> x * 100
+    <~ 0
+}
+use(v) { <~ f(v) }
+_r = swap(f<~)
+>> use(2) ¶      // zyvm y zyjsvm: 3 · zytw y zyjs: 200
+```
+
+Las dos VM tenían los dos fallos: `zymbol_vm.js` es un port del compilador de Rust y se corrigió
+igual. `hypotheses/replaced_tuple/check.sh` da `FIXED` (`evidence/2026-12-07.txt`). Lo sujetan
+`zyquality/corpus/functions/output_param_reaches_captured_file_var.zy`, con golden, en los
+cuatro motores, y el caso `growth/tuple-buffer-swap` de `zyquality/cost/`: n cambios de buffer
+a través de `take`. Con el binario anterior, la VM copiaba 4 004 000 valores con n = 2 000 y
+64 016 000 con n = 8 000, una curva cuadrática; ahora copia 0.
+
 ---
 
 ## GAP-ZYE-012
@@ -510,6 +812,26 @@ por lo que `tests/run.sh` corre con `--timeout`.
 ya significa «sin tecla»), o que haya una forma de preguntar si cambió. Lo decide el autor.
 
 **Su «después»:** `hypotheses/resize/check.py` da `FIXED`, y `wait_key` vuelve a ser `<<| k`.
+
+**CORREGIDO (2026-11-23, v0.0.12): un glifo, `⤢` (D-17).** Cuando la ventana cambia de tamaño,
+`<<|` y `<<|?` devuelven `'⤢'` (U+2922) con `m = 0`, como las teclas con nombre de D-13. No es
+una tecla: es el aviso para volver a preguntar `>>?` y redibujar. Antes de leerlo, la pantalla
+ya tiene el tamaño nuevo: lo dibujado conserva su sitio y lo que no cabe se corta. El
+playground lo manda al cambiar el tamaño del panel, uno aunque lleguen varios sin leer. El
+guion de `--keys` gana `RESIZE filas cols`. Lo aceptado en contra: un «pulsa cualquier tecla»
+también avanza al redimensionar.
+
+`hypotheses/resize/check.py` da `FIXED` con los dos motores de Rust de acuerdo
+(`evidence/2026-11-23.txt`), y desde esa fecha exige además que lo que despierta al programa
+sea `⤢` y que `>>?` conteste el tamaño nuevo, 12x60. La pregunta vive ahora en
+`zyquality/tui/resize_key.zy` (pty real, dos cambios de tamaño sin ninguna tecla, con golden)
+y en `zyquality/corpus/output/redimensionar.zy` bajo `--keys`; los dos motores del navegador
+quedan atados a ese golden por `web/tests/test_keys.mjs`. **Queda:** `wait_key` en
+`zyedit.zy` sigue sondeando con `<<|?`. Volver a `<<| k` es trabajo de la aplicación.
+**Hecho en la aplicación (2026-12-07):** `wait_key` se borró. El bucle principal lee `<<| k` y,
+si `k == '⤢'`, vuelve a dibujar; ya no hay espera activa. `tests/pty/check.py` sigue dando verde en
+los dos motores de Rust, con el redimensionado sin tecla incluido, y un guion de `--keys` agotado
+vuelve a terminar con «ran out» en vez de sondear para siempre.
 
 ---
 
@@ -598,6 +920,32 @@ mediría el apaño y no el editor, como dice la decisión 1.
 
 **Su «después»:** `hypotheses/mid_array/check.sh` da `FIXED`, `tests/cost.sh` falla con *«close
 BUG-ZYE-014»* hasta que se cierre la ficha, y un caso de `zyquality/cost/` lo sujeta.
+
+
+**CORREGIDO (2026-12-07, v0.0.12), en los cuatro motores.** `$+[i]` y `$-[a..b]` / `$-[a:n]`
+tienen ahora la vía que ya tenían `$-[i]` y `[i]$~`: cuando la variable es la única dueña, la
+edición se hace donde está el array, y sólo se mueve la cola.
+
+- En el **tree-walker**, la asignación sobre sí misma ganó `assign_insert` y
+  `assign_remove_range`. Las dos mantienen el orden de evaluación y los mensajes de la vía
+  general.
+- En la **VM**, el compilador escribía una copia del receptor en un temporal y editaba el
+  temporal. Además, `ArrayInsert`, `ArrayRemoveRange` y `ArrayRemoveCount` clonaban el array
+  entero antes de tocarlo. Ahora el receptor se edita en su registro, con `make_mut`.
+- En los **dos motores del navegador** pasaba lo mismo, y se corrigió igual: `zymbol_vm.js`
+  usa `mutAt`, y zyjs aplica el dueño único de ZYJS-014 a las tres formas. zyjs era cuadrático
+  incluso a 4 000 elementos.
+
+`hypotheses/mid_array/check.sh` da `FIXED` (`evidence/2026-12-07.txt`). `tests/cost.sh`
+falló con *«close BUG-ZYE-014»*, como estaba previsto, y desde hoy exige al Enter lo mismo que
+al carácter: los dos dan `ok` en los dos motores.
+
+Lo sujeta el caso `growth/array-edit-near-the-end` de `zyquality/cost/`. Inserta y quita junto
+al final de un array que crece, donde una edición en su sitio mueve uno o dos huecos y una
+copia cuesta el array entero.
+- Con el binario anterior, de n = 2 000 a n = 8 000: el tree-walker pasaba de 38 a 608 millones
+  de valores copiados, y la VM de 1 059 a 16 901 MB reservados.
+- Ahora no copia nada y crece en línea recta.
 
 ---
 
@@ -696,6 +1044,49 @@ coinciden en todas: 260, 376, 2 841 y 2 252.
 **Su «después»:** `hypotheses/frame/check.py` da `FIXED` (un fotograma, una escritura) con la
 salida 2. Con la 1 baja de 93 a 24, y el hallazgo sigue en pie.
 
+**CORREGIDO (2026-11-22, v0.0.12): la 2, con `@~ 0` como «enséñalo ya» (D-09).** En los cuatro
+motores. Dentro de `>>|`, `>>`, `¶`, `>>!` y `>>~` se acumulan en un fotograma, y el fotograma
+llega al terminal cuando el programa espera (`<<|`, `<<|?`, `@~`, `<<`) y cuando el bloque acaba,
+por cualquier camino. Va en una sola escritura entre `ESC [ ? 2026 h` y `ESC [ ? 2026 l`. «Enséñalo ya» no
+es una forma nueva: es `@~ 0`, una espera de cero milisegundos. Lo decidió el autor el
+2026-11-22 (D-09 en `interpreter/ROADMAP_V0012_ES.md`).
+
+- **Los dos motores de Rust** guardan el fotograma en un `Vec<u8>` propio: el `NativeTerminal` de
+  `zymbol-host` y el `Interpreter` del tree-walker. Lo escriben con una sola función,
+  `zymbol_common::screen::show`, que pasa por encima del `LineWriter` de `stdout`: ese búfer
+  escribe hasta el último salto de línea y deja el resto para una segunda escritura. Si un
+  fotograma pasa de 1 MiB, se enseña sin esperar. Es una guarda de memoria contra un bucle que
+  dibuja y nunca espera, no una regla que un programa note.
+- **Los dos del navegador** comparten el `BrowserTUI` del playground. El programa dibuja en un
+  canvas fuera de pantalla, y `show()` lo copia al visible en cada espera. Hacía falta: el
+  intérprete cede el turno a la página cada 16 ms mientras calcula, y la página pintaba lo que
+  hubiera en ese momento.
+- **GO y Chaturanga** escriben `@~ 0` antes de pensar: GO en `対局.zy`, en los tres sitios
+  donde pinta «考慮中», y Chaturanga en `क्रीडा.zy` tras «thinking…». El modo espectador de GO
+  no lo necesita, porque consulta el teclado con `<<|?` en cada vuelta.
+
+| | antes | después |
+|---|---|---|
+| `hypotheses/frame/check.py`: un borrado y 23 `>>~` | 24 escrituras | **1** · `FIXED` |
+| «thinking», `@~ 0` y 0,1 s de cálculo (VM, pty) | — | «thinking» a los 0,006 s, el resultado a los 0,107 s |
+| lo mismo sin `@~ 0` | — | los dos a los 0,121 s |
+| playground, filas 1, 3 y 5 del canvas visible mientras calcula | `100 → 110 → 111` | `100 → 111` |
+
+La última fila se midió en Chrome sin interfaz, en los dos motores del navegador. Antes del
+cambio, la fila 3 ya se veía mientras el programa seguía calculando la 5: una pantalla a medio
+dibujar.
+
+**Lo que destapó: ZYVM-033.** Para llevar `>>` y `¶` al mismo búfer que `>>~` hubo que mirar qué
+bytes escribe cada motor dentro de `>>|`. La VM escribía `¶` como LF y no como CR LF, así que
+`>> … ¶` se dibujaba en escalera en el motor por defecto desde la v0.0.11. Está en
+`ZyDDT/HALLAZGOS/zyvm.md`.
+
+**Qué lo sujeta:** `zyquality/tui/frame_newline.zy`, con golden. Por un pty de verdad comprueba los
+tres fotogramas (en el primer `<<|`, en `@~ 0` y en el segundo `<<|`), el CR LF de `¶` y los
+corchetes de 2026 alrededor de cada fotograma. `keys_control.expected` cambió por lo mismo: cada
+`<<|` enseña lo que se escribió antes. La evidencia está en
+`hypotheses/frame/evidence/2026-11-22-frame.txt`.
+
 ---
 
 ## Lo que impone el terminal, y no es un hallazgo
@@ -714,6 +1105,12 @@ teclado de los terminales, iguales para cualquier programa en cualquier lenguaje
   escritas, y copiar hacia fuera necesita OSC 52, que no todos los emuladores aceptan. La etapa 2
   empieza con un portapapeles interno.
 
-El protocolo de teclado de kitty, que ya aceptan varios emuladores, resuelve las dos primeras
-(distingue Ctrl+Shift+S y Ctrl+I de Tab). Pedírselo al terminal sería un cambio del lenguaje,
-no de ZyEdit, y se plantearía junto a DIS-ZYE-002 si el autor lo considera.
+- **Ctrl+/ es el mismo byte que Ctrl+7 y Ctrl+_** (`1f`), y crossterm lo lee como Ctrl+7:
+  `<<| k, m` da `7` con `m = 4`. Lo mismo Ctrl+\\, Ctrl+] y Ctrl+^, que llegan como `4`, `5` y
+  `6`. En el navegador sí llega `/`. Es el resto de [DIS-ZYE-003](#dis-zye-003); ZyEdit no
+  escribe nada que llegue con Ctrl, y Ctrl+/ no puede ser un atajo en un terminal.
+
+El protocolo de teclado de kitty, que ya aceptan varios emuladores, resuelve las dos primeras y la
+última (distingue Ctrl+Shift+S, Ctrl+I de Tab y Ctrl+/ de Ctrl+7). Pedírselo al terminal sería un
+cambio del lenguaje, no de ZyEdit. El autor decidió el 2026-12-08 no hacerlo en la v0.0.12 (D-33):
+sólo lo entienden algunos emuladores, y un mismo programa respondería distinto según el terminal.

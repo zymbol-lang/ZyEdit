@@ -1,0 +1,24 @@
+# a file that is not UTF-8 opens as Latin-1, each byte its own character (GAP-ZYE-006);
+# Ctrl+S writes it back byte by byte, refuses a character Latin-1 cannot hold, and Save as
+# writes UTF-8
+SHOW
+x
+CTRL+S
+SHOW
+こ
+CTRL+S
+SHOW
+CTRL+T
+BACKSPACE
+BACKSPACE
+BACKSPACE
+BACKSPACE
+BACKSPACE
+o
+.
+t
+x
+t
+ENTER
+SHOW
+CTRL+Q

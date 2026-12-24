@@ -2,18 +2,20 @@
 
 A terminal text editor written in [Zymbol](https://zymbol-lang.org).
 
-> **Status (2026-10-27): stages 1 and 2 are written; 3 to 5 are not started.**
+> **Status (2026-12-08): stages 1 and 2 are written; 3 to 5 are not started.**
 > `zyedit.zy` opens and saves files byte for byte, with several buffers, line numbers, tabs
 > drawn to 4 columns, cluster-wise cursor movement and scrolling in both directions. It has
-> undo/redo, a selection with an internal clipboard, find, replace one by one, go to line,
+> undo/redo, a selection with an internal clipboard, find forwards and backwards, replace one
+> by one, moving by word, go to line,
 > auto-indent, indent/unindent and a help screen, and it redraws when the window is resized.
 > It draws only the screen rows that changed since the last frame, as serpiente and GO do.
 > `tests/run.sh` holds it: the pure modules in all three engines, the screen in both Rust
 > engines through `--keys` and through a real pty.
 >
-> **Not yet:** Delete, Home/End, Page Up/Down and Shift/Ctrl+arrow (provisional Ctrl keys
-> stand in, [below](#the-keys-that-stand-in-until-v0012)), moving by word, searching
-> backwards, and full Unicode clustering (👍🏾, flags: GAP-ZYE-007). A file whose lines all
+> Since 2026-12-08 the keys are a GUI editor's (Delete, Home/End, Page Up/Down, Shift to
+> select, Ctrl+arrows by word, F3), and the caret is the terminal's own cursor.
+>
+> **Not yet:** a file whose lines all
 > end in CRLF is edited without its CRs and saved with them; a file with mixed line endings
 > keeps its CRs inside the lines, so there End and → stop after a `\r`.
 >
@@ -105,9 +107,11 @@ Open a file, or start an empty buffer, then move around, type, delete, save and 
 for every item above.
 
 **Written** on 2026-10-26 and 2026-10-27, and every item above has a golden in `tests/`.
-Delete, line start/end and page up/down are provisional Ctrl keys (DIS-ZYE-001); clusters
-are approximated (GAP-ZYE-007); a file that is not valid UTF-8 opens as an empty buffer that
-Ctrl+S refuses to write over the original (GAP-ZYE-006). Not closed: its findings are open.
+Delete, line start/end and page up/down were provisional Ctrl keys (DIS-ZYE-001) until
+2026-12-08, when the glyphs of D-13 replaced them; clusters
+were approximated (GAP-ZYE-007) until 2026-12-07, when `tx::graphemes` took over; a file that is not valid UTF-8 opened as an empty buffer that
+Ctrl+S refused to write over the original (GAP-ZYE-006) until 2026-12-07, when it began to open
+as Latin-1 and be saved back byte by byte. Not closed: its findings are open.
 
 ### Stage 2 — an editor, not a text field
 
@@ -115,8 +119,9 @@ Undo and redo, a selection with an internal clipboard (copy, cut, paste), search
 and several buffers.
 
 **Written** on 2026-10-27, with replace, auto-indent and indent/unindent besides. Selecting
-starts with Ctrl+B rather than Shift+arrow (DIS-ZYE-002); search goes forward only, and
-there is no moving by word, because neither has a key left until Ctrl+arrow arrives.
+started with Ctrl+B rather than Shift+arrow (DIS-ZYE-002), and search went forward only with no
+moving by word, until 2026-12-08: Shift+arrows select, Ctrl+arrows move by word and Shift+F3
+searches backwards.
 
 ### Stage 3 — highlighting, in a format of its own
 
@@ -135,7 +140,9 @@ ZyEdit becomes a client of `zymbol lsp`: diagnostics in the gutter, hover, go to
 **This stage probably cannot start in today's language.** `<\ cmd \>` runs a command to
 completion and returns its output, and a language server is a process that stays alive and
 talks back. DIS-ZYE-005 already records this, found before any editor code by the
-hypotheses' own checks. The stage begins with the language change that closes it.
+hypotheses' own checks. The stage begins with the language change that closes it: decided
+on 2026-12-08 as a module `std/proc` (`zymbol-design/PROCESSES.md`), to be built in v0.0.13,
+pipes first and the terminal second.
 
 ### Stage 5 — a terminal panel, in the style of VS Code
 
@@ -160,30 +167,47 @@ showed it.
 
   Ctrl+*letter* is fine: Ctrl+Z, Ctrl+S, Ctrl+C, Ctrl+Q and Ctrl+V all arrive as their
   control characters.
+
+  All three are corrected for v0.0.12 (2026-11-22, decisions D-13 to D-15): the keys arrive as
+  glyphs (`⇱ ⇲ ⇞ ⇟ ⌦ ⇤`, `①`–`⑫`), and `<<| k, m` gives the modifiers as an Int. DIS-ZYE-003
+  keeps a remainder: in a terminal Ctrl+/ still arrives as `7` (with `m = 4`). ZyEdit moved to
+  the new keys on 2026-12-08, and types nothing held with Ctrl or Alt.
 - **The caret** — confirmed on 2026-10-20 (`hypotheses/cursor/`): `>>|` hides the terminal's
-  cursor and nothing shows it (DIS-ZYE-004). ZyEdit draws its own caret meanwhile.
+  cursor and nothing shows it (DIS-ZYE-004). Corrected for v0.0.12 (2026-11-23, D-16):
+  `>>~ (row, col)` with nothing to print shows the terminal's cursor there. Since 2026-12-07
+  ZyEdit's caret is the terminal's cursor, and moving it redraws the status line alone.
 - **Resizing** — confirmed on 2026-10-27 with a real pty (`hypotheses/resize/`): `>>?` answers
-  the new size, but a program waiting on `<<|` is not told (GAP-ZYE-012). ZyEdit polls with
-  `<<|?` meanwhile.
+  the new size, but a program waiting on `<<|` is not told (GAP-ZYE-012). Corrected for
+  v0.0.12 (2026-11-23, D-17): `<<|` is woken by `'⤢'`, and ZyEdit waits on `<<| k` again
+  (2026-12-07): no more polling.
 - **Bytes** — confirmed in part on 2026-10-26 (`tests/roundtrip.zy`): CRLF, mixed line
   endings, a missing final newline, a byte-order mark and trailing tabs and blank lines all
   come back byte for byte, in both engines, and an edited CRLF file is saved all CRLF
-  (`tests/screen/crlf`). A file that is not valid UTF-8 cannot be read at all (GAP-ZYE-006).
+  (`tests/screen/crlf`). A file that is not valid UTF-8 — Latin-1, or UTF-8 cut short —
+  opens as Latin-1 since 2026-12-07 (GAP-ZYE-006): each byte is the character of its own code,
+  the status line says `latin-1`, Ctrl+S writes the bytes back as they were and refuses a
+  character past `0xFF`, and Save as writes UTF-8 (`tests/screen/latin1`, and the `latin1` and
+  `broken` round trips). Only a file nothing can read, such as a directory, is still never
+  written over (`tests/screen/locked`).
 - **Cost** — measured with `--count` (`tests/cost.sh`). A typed character in the middle of the
   file costs the same at 100 lines as at 10 000, in both engines, provided the buffer is
-  passed by reference. An Enter does not: inserting a line into the array costs the whole
-  array (BUG-ZYE-014). GLB-139, which lay in this path, was fixed on 2026-10-21.
+  passed by reference. An Enter did not until v0.0.12: inserting a line into the array cost
+  the whole array (BUG-ZYE-014, corrected on 2026-12-07 in all four engines); now it costs
+  the same at both sizes too. GLB-139, which lay in this path, was fixed on 2026-10-21.
 - **Processes** — confirmed sooner than expected, by the hypotheses' own checks. They had to
   be written in Python, because no Zymbol program can start another on a terminal, write keys
   to it and read what it draws (DIS-ZYE-005). That is the same capability stage 5 needs, and
   most of what stage 4 needs.
 
-What was **not** expected came from writing the editor: grapheme clusters (GAP-ZYE-007), text
+What was **not** expected came from writing the editor: grapheme clusters (GAP-ZYE-007, corrected for
+v0.0.12 by `tx::graphemes`, which the editor now cuts by), text
 to number (GAP-ZYE-008, which the language could do all along), a range with arithmetic on its
-left end (BUG-ZYE-009), case conversion (GAP-ZYE-010), two costs that only `--count` shows
-(BUG-ZYE-011, BUG-ZYE-014), the browser engine reading `"\r"` as `r` (BUG-ZYE-013, corrected
+left end (BUG-ZYE-009, corrected for v0.0.12: `..` binds looser than arithmetic), case conversion (GAP-ZYE-010, corrected for v0.0.12 by `std/text`,
+which the editor's search now uses), two costs that only `--count` shows
+(BUG-ZYE-011, BUG-ZYE-014, both corrected for v0.0.12), the browser engine reading `"\r"` as `r` (BUG-ZYE-013, corrected
 for v0.0.11), and no
-way to show a screen at once, so that a redraw is seen while it is drawn (GAP-ZYE-015).
+way to show a screen at once, so that a redraw is seen while it is drawn (GAP-ZYE-015, corrected
+for v0.0.12: the frame).
 
 ## Rules of the project
 
@@ -235,7 +259,8 @@ zymbol run zyedit.zy               # an empty buffer
 
 ZyEdit behaves like a desktop editor that happens to run in a terminal, not like vi or nano:
 there are no modes, and the shortcuts are the ones a GUI editor uses, as far as a terminal
-lets them through. The **Today** column is what `<<|` delivers on 2026-10-20.
+lets them through. The **Today** column is what ZyEdit does on 2026-12-08, with v0.0.12; every
+❌ of 2026-10-20 was a key `<<|` did not deliver.
 
 | Key | Action | Stage | Today |
 |---|---|---|---|
@@ -243,39 +268,40 @@ lets them through. The **Today** column is what `<<|` delivers on 2026-10-20.
 | `Enter` / `Backspace` / `Tab` | split a line / delete back / insert a tab | 1 | ✅ |
 | `Ctrl+S` | save | 1 | ✅ |
 | `Ctrl+Q` | quit, asking first if there are unsaved changes | 1 | ✅ |
-| `Delete` | delete forward | 1 | ❌ DIS-ZYE-001 |
-| `Home` / `End` | start / end of the line | 1 | ❌ DIS-ZYE-001 |
-| `Page Up` / `Page Down` | one screen up / down | 1 | ❌ DIS-ZYE-001 |
+| `Delete` | delete forward | 1 | ✅ since v0.0.12 (DIS-ZYE-001) |
+| `Home` / `End` | start / end of the line | 1 | ✅ since v0.0.12 (DIS-ZYE-001) |
+| `Ctrl+Home` / `Ctrl+End` | start / end of the text | 1 | ✅ since v0.0.12 |
+| `Page Up` / `Page Down` | one screen up / down | 1 | ✅ since v0.0.12 (DIS-ZYE-001) |
 | `Ctrl+Z` / `Ctrl+Y` | undo / redo | 2 | ✅ |
 | `Ctrl+C` / `Ctrl+X` / `Ctrl+V` | copy / cut / paste (internal clipboard) | 2 | ✅ |
 | `Ctrl+A` | select all | 2 | ✅ |
-| `Shift+arrows` | select | 2 | ❌ DIS-ZYE-002 |
-| `Ctrl+← / →` | move by word | 2 | ❌ DIS-ZYE-002 |
+| `Shift+arrows` | select (Shift on any move) | 2 | ✅ since v0.0.12 (DIS-ZYE-002) |
+| `Ctrl+← / →` | move by word | 2 | ✅ since v0.0.12 (DIS-ZYE-002) |
 | `Ctrl+F` / `Ctrl+G` | find / go to line | 2 | ✅ |
+| `F3` / `Shift+F3` | find next / previous | 2 | ✅ since v0.0.12 |
 | `Ctrl+O` / `Ctrl+N` / `Ctrl+W` | open / new buffer / close buffer | 2 | ✅ |
-| `Ctrl+/` | toggle a line comment | 3 | ❌ DIS-ZYE-003 |
-| `Ctrl+Space` | ask the language server for completions | 4 | ❌ DIS-ZYE-003 |
+| `Ctrl+/` | toggle a line comment | 3 | not built; arrives as `7` with `m = 4` in a terminal (DIS-ZYE-003) |
+| `Ctrl+Space` | ask the language server for completions | 4 | not built; arrives as a space with `m = 4` |
 
 Redo is `Ctrl+Y` and not `Ctrl+Shift+Z`, because a terminal sends the same byte for Ctrl+Shift+Z
 as for Ctrl+Z. That limit, and the shortcuts terminal emulators keep for themselves, are listed
 at the end of [HALLAZGOS.md](HALLAZGOS.md) so that nobody files them as findings.
 
-### The keys that stand in until v0.0.12
+### The keys that stood in until v0.0.12
 
-The `Today` column above says what `<<|` delivers. Where it delivers nothing, ZyEdit uses a
-Ctrl key of its own, and each of them is a workaround that DIS-ZYE-001/002 removes:
-`Ctrl+D` delete forward, `Ctrl+U` / `Ctrl+E` start / end of the line, `Ctrl+P` / `Ctrl+L`
-page up / down, and `Ctrl+B` to start and stop selecting (the arrows then extend the
-selection, in place of Shift+arrows).
+Until 2026-12-08, where v0.0.11's `<<|` delivered nothing, ZyEdit used a Ctrl key of its own:
+`Ctrl+D` delete forward, `Ctrl+U` / `Ctrl+E` start / end of the line, `Ctrl+P` / `Ctrl+L` page
+up / down, and `Ctrl+B` to start and stop selecting. They are gone, and those letters are free.
+What is held with Ctrl or Alt never types text, and a key the language names with a glyph
+(`①`–`⑫`, `⇤`) is never typed as one either.
 
 The rest are ordinary Ctrl shortcuts: `Ctrl+Z` / `Ctrl+Y` undo / redo, `Ctrl+C` / `Ctrl+X` /
 `Ctrl+V`, `Ctrl+A`, `Ctrl+F` find and `Ctrl+K` find next, `Ctrl+R` replace (`y`, `n`, `a` for the
 rest, Esc), `Ctrl+S` save and `Ctrl+T` save as, `Ctrl+O` open (an empty name is a new buffer),
 `Ctrl+N` next buffer, `Ctrl+W` close, `Esc` clear the selection. **`Ctrl+G`** asks for a line
 number or one of the commands `next`, `prev`, `close`, `indent`, `unindent`, `case` (search
-ignores case, ASCII only: GAP-ZYE-010), `numbers` (the line-number margin) and `help`: every
-Ctrl letter is taken, so what is rare lives behind one key. Word movement and backward search
-have no key left; they wait for Ctrl+arrow (DIS-ZYE-002).
+ignores case, in any script: `tx::fold`, GAP-ZYE-010), `numbers` (the line-number margin) and `help`: every
+Ctrl letter is taken, so what is rare lives behind one key. `F3` / `Shift+F3` find next / previous.
 
 ## Decisions
 
@@ -293,8 +319,9 @@ have no key left; they wait for Ctrl+arrow (DIS-ZYE-002).
   inserting one character in the middle of a 10 000-line file costs the same as in a 100-line
   one, in steps, copies and bytes, in both engines (`tests/cost.sh`). It holds *only by
   reference*: passing `lines` in and out by value copies all n lines on every keystroke
-  (`copied=n`). Two costs remain, both logged: an Enter costs the whole array (BUG-ZYE-014),
-  and the VM copies the buffer once after switching buffers (BUG-ZYE-011).
+  (`copied=n`). The two costs that remained are corrected for v0.0.12: an Enter cost the
+  whole array (BUG-ZYE-014), and the VM copied the buffer once after switching buffers
+  (BUG-ZYE-011).
 - **Decision 3, the engines: the logic apart from the screen**, taken on 2026-10-27. The pure
   modules (buffer, history, and the tokenizer when it exists) never touch the terminal, and
   are held with plain goldens in **all three engines**, as GoL does. The screen is held with
