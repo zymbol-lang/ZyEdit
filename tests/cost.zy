@@ -13,7 +13,7 @@ lines = []
 ? n >= 1 {
     @ _i:1..n { lines = lines$+ "the quick brown fox jumps over the lazy dog" }
 }
-(r, c) = (n / 2, 10)
+(r, c) = (n /! 2, 10)
 done = []
 undone = []
 ? edit == "char" { (r, c) = h::insert(lines<~, done<~, undone<~, 1, 'T', r, c, 'X', r, c) }
