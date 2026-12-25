@@ -65,7 +65,7 @@
 | [DIS-ZYE-002](#dis-zye-002) | DIS | entrada de teclado | un modificador sobre una tecla que no es letra **se pierde**: Shift+→ y Ctrl+→ llegan como → | **corregido** · 2026-11-22, v0.0.12: `<<\| k, m` (D-14) |
 | [DIS-ZYE-003](#dis-zye-003) | DIS | entrada de teclado | tres combinaciones llegan **disfrazadas de una tecla imprimible**: Ctrl+/ como `7`, Ctrl+Espacio como espacio, Alt+x como `x` | **corregido** · 2026-11-22, v0.0.12: `<<\| k, m` (D-14); el resto (Ctrl+/ es `7` en un terminal) lo impone el terminal (D-33, 2026-12-08) |
 | [DIS-ZYE-004](#dis-zye-004) | DIS | `>>\|` | ~~dentro de `>>\|` el cursor del terminal está **oculto**, y nada en el lenguaje lo muestra ni lo coloca~~ | **corregido** · 2026-11-23, v0.0.12 (D-16) |
-| [DIS-ZYE-005](#dis-zye-005) | DIS | procesos / el lenguaje | las comprobaciones de las hipótesis **no se pueden escribir en Zymbol**: ningún programa puede arrancar otro en un terminal, mandarle teclas y leer lo que dibuja | **decidido** · 2026-12-08 (D-32): `std/proc`, según `zymbol-design/PROCESSES.md`; se construye en v0.0.13 |
+| [DIS-ZYE-005](#dis-zye-005) | DIS | procesos / el lenguaje | las comprobaciones de las hipótesis **no se pueden escribir en Zymbol**: ningún programa puede arrancar otro en un terminal, mandarle teclas y leer lo que dibuja | **decidido** · 2026-12-08 (D-32): `std/proc`, según `zymbol-design/PROCESSES.md`. Fase 1 (tuberías) hecha en v0.0.13, 2026-12-25; **falta la fase 2, el terminal** |
 | [GAP-ZYE-006](#gap-zye-006) | GAP | `std/io` | ~~un fichero que no es UTF-8 válido **no se puede abrir**: `io::read` devuelve `##IO(stream did not contain valid UTF-8)` y no hay lectura de bytes~~ | **corregido** · 2026-11-24, v0.0.12 (D-22); el resto, en ZyEdit, el 2026-12-07 (D-29) |
 | [GAP-ZYE-007](#gap-zye-007) | GAP | cadenas / `std/term` | ~~el lenguaje no segmenta en **clústeres de grafemas**: un `Char` es un punto de código, y el editor tiene que aproximar el clúster a mano con `t::width(c) == 0`~~ | **corregido** · 2026-11-23, v0.0.12 (D-19) |
 | [GAP-ZYE-008](#gap-zye-008) | GAP | texto → número | ~~no hay forma de leer `"42"` como Int~~ — `#\|texto\|` lo hace; lo que falla es que `###"42"` y `##."42"` no dicen que existe | **retirado como incapacidad** · el error sin guía, **corregido** el 2026-12-08, v0.0.12 (D-34) |
@@ -436,6 +436,13 @@ en absoluto lo decide el autor, y un símbolo nuevo pasaría primero por
 
 **Su «después»** es uno de los dos `check.py` reescrito en Zymbol, con el mismo veredicto que el
 de Python.
+
+**Estado, 2026-12-25 (v0.0.13): los puntos 3 y 4 están, el 1 a medias y el 2 no.** `std/proc`
+arranca otro programa, le escribe mientras corre y lee con un plazo (`p::start`, `p::write`,
+`p::read`). Con eso basta para la etapa 4: el ejemplo de `PROCESSES.md` § 4 habla con
+`zymbol lsp` y recibe su respuesta en los dos motores Rust. El proceso tiene tuberías y no un
+terminal, así que los `check.py` y la etapa 5 siguen esperando a la fase 2 (`start_tty`,
+`resize`), y el hallazgo sigue abierto.
 
 
 **2026-12-07: el diseño, sin decidir.** `zymbol-design/PROCESSES.md` plantea las siete preguntas
